@@ -1,0 +1,226 @@
+<div class="grid grid-cols-1 gap-x-4 gap-y-3 lg:grid-cols-2" [formGroup]="vm.customerForm">
+  <div class="flex flex-col gap-3">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="space-y-1">
+        <label class="block text-base leading-6 text-(--color-text-main)">Código</label>
+        <input
+          formControlName="businessCode"
+          title="Código"
+          readonly
+          placeholder="000"
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-2 text-base leading-6 text-(--color-text-main)"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-base leading-6 text-(--color-text-main)">Tipo de negocio</label>
+        <select
+          formControlName="commerceType"
+          title="Tipo de negocio"
+          class="h-10 w-full rounded-lg border-2 border-(--color-secondary-brand) bg-white px-2 text-base leading-6 text-(--color-text-main)"
+          (change)="vm.onCommerceTypeChange($any($event.target).value)"
+        >
+          <option value="">Seleccionar</option>
+          @for (category of vm.commerceCategories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+          @if (vm.commerceCategoriesLoadError()) {
+            <option value="" disabled>{{ vm.commerceCategoriesLoadError() }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="space-y-1 sm:col-span-2">
+        <label class="block text-base leading-6 text-(--color-text-main)">Nombre del negocio</label>
+        <input
+          formControlName="commerceBusinessName"
+          type="text"
+          title="Nombre del negocio"
+          maxlength="200"
+          placeholder="Ej. Pulpería La Esperanza"
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)"
+        />
+        @if (vm.formSubmitted() && vm.customerForm.controls.commerceBusinessName.invalid) {
+          <p class="text-xs text-red-700">Ingrese el nombre del negocio.</p>
+        }
+      </div>
+
+      <div class="space-y-2 sm:col-span-2">
+        <span class="block text-base leading-6 text-(--color-text-main)">Tipo de establecimiento</span>
+        <div class="flex flex-wrap gap-6" role="radiogroup" aria-label="Formal o Informal">
+          <label class="inline-flex cursor-pointer items-center gap-2 text-base text-(--color-text-main)">
+            <input
+              type="radio"
+              formControlName="commerceBusinessType"
+              value="Formal"
+              class="h-4 w-4 accent-(--color-secondary-brand)"
+            />
+            Formal
+          </label>
+          <label class="inline-flex cursor-pointer items-center gap-2 text-base text-(--color-text-main)">
+            <input
+              type="radio"
+              formControlName="commerceBusinessType"
+              value="Informal"
+              class="h-4 w-4 accent-(--color-secondary-brand)"
+            />
+            Informal
+          </label>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-base leading-6 text-(--color-text-main)">Latitud</label>
+        <input
+          formControlName="businessLatitude"
+          title="Latitud"
+          readonly
+          placeholder="Selecciona un punto en el mapa"
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-2 text-base leading-6 text-(--color-text-main)"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-base leading-6 text-(--color-text-main)">Tiempo operando (meses)</label>
+        <input
+          formControlName="operatingTime"
+          type="number"
+          min="0"
+          step="1"
+          placeholder="0"
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-base leading-6 text-(--color-text-main)">Longitud</label>
+        <input
+          formControlName="businessLongitude"
+          title="Longitud"
+          readonly
+          placeholder="Selecciona un punto en el mapa"
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-2 text-base leading-6 text-(--color-text-main)"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-base leading-6 text-(--color-text-main)">Cantidad de empleados</label>
+        <input
+          formControlName="employeesNumber"
+          type="number"
+          min="0"
+          step="1"
+          placeholder="0"
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <div class="h-67 w-full overflow-hidden rounded-lg border border-(--color-border-default)">
+      @if (vm.mapLoadError()) {
+        <div class="flex h-full items-center justify-center px-4 text-center text-sm text-red-700">
+          {{ vm.mapLoadError() }}
+        </div>
+      } @else if (!vm.isMapReady()) {
+        <div class="flex h-full items-center justify-center px-4 text-center text-sm text-(--color-text-secondary)">
+          Cargando mapa...
+        </div>
+      } @else {
+        <google-map
+          width="100%"
+          height="100%"
+          [center]="vm.mapCenter()"
+          [zoom]="vm.mapZoom()"
+          [options]="vm.mapOptions()"
+          (mapClick)="vm.onMapClick($event)"
+        >
+          @if (vm.customerMapPoint(); as customerPoint) {
+            <map-marker
+              #customerMarker="mapMarker"
+              [position]="customerPoint"
+              [icon]="vm.CustomerHomeIcon"
+              (mapMouseover)="openMarkerHover(customerMarker, 'Domicilio del cliente')"
+              (mapMouseout)="closeMarkerHover()"
+            ></map-marker>
+          }
+          @if (vm.selectedMapPoint(); as selectedPoint) {
+            <map-marker
+              #selectedMarker="mapMarker"
+              [position]="selectedPoint"
+              (mapMouseover)="openMarkerHover(selectedMarker, 'Ubicación del negocio')"
+              (mapMouseout)="closeMarkerHover()"
+            ></map-marker>
+          }
+          <map-info-window [options]="markerInfoWindowOptions()">
+            <div class="min-w-36 rounded-md px-1 py-1 text-sm font-semibold text-(--color-text-main)">
+              {{ hoveredMarkerTitle }}
+            </div>
+          </map-info-window>
+        </google-map>
+      }
+    </div>
+    <div class="flex flex-wrap items-center gap-4 text-xs text-(--color-text-secondary)">
+      <div class="flex items-center gap-2">
+        <span class="h-3 w-3 rounded-full bg-(--color-secondary-brand)"></span>
+        <span>Domicilio del cliente</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="h-3 w-3 rounded-full bg-red-600"></span>
+        <span>Ubicación del negocio</span>
+      </div>
+    </div>
+    @if (!vm.hasCustomerCoordinates()) {
+      <p class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        El cliente seleccionado no tiene coordenadas de domicilio registradas.
+      </p>
+    }
+    @if (vm.selectedMapPoint()) {
+      <p class="rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-xs text-green-800">
+        Se ha seleccionado una ubicación para el negocio.
+      </p>
+    } @else {
+      <p class="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800">
+        No se ha seleccionado una ubicación para el negocio.
+      </p>
+    }
+  </div>
+
+  <div class="space-y-1 lg:col-span-2">
+    <label class="block text-base leading-6 text-(--color-text-main)">Dirección del negocio</label>
+    <textarea formControlName="commerceAddress" title="Dirección del negocio" placeholder="Dirección del negocio" class="min-h-19 w-full rounded-lg border border-(--color-border-default) bg-white px-2 py-2 text-base leading-6 text-(--color-text-main) resize-y"></textarea>
+  </div>
+
+  <div class="space-y-1 lg:col-span-2">
+    <label class="block text-base leading-6 text-(--color-text-main)">Observación</label>
+    <textarea formControlName="commerceNote" title="Observación" placeholder="Nota de interés sobre el negocio" class="min-h-19 w-full rounded-lg border border-(--color-border-default) bg-white px-2 py-2 text-base leading-6 text-(--color-text-main) resize-y"></textarea>
+  </div>
+</div>
+
+@if (vm.isLocationConfirmationOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" (click)="vm.closeLocationConfirmation()">
+    <div class="w-full max-w-lg overflow-hidden rounded-xl border border-(--color-secondary-brand) bg-white" (click)="$event.stopPropagation()">
+      <div class="bg-(--color-secondary-brand) px-4 py-2">
+        <h4 class="text-xl font-semibold text-(--color-text-main)">Confirmación de ubicación</h4>
+      </div>
+
+      <div class="space-y-4 px-4 py-5 text-center">
+        <p class="text-base text-(--color-text-main)">
+          Se ha detectado que el negocio comparte la misma ubicación que el domicilio del cliente.
+        </p>
+        <p class="text-lg font-medium text-(--color-text-main)">¿Deseas aplicar estas coordenadas?</p>
+
+        <div class="flex justify-center">
+          <button
+            type="button"
+            class="rounded-lg bg-(--color-secondary-brand) px-6 py-2 text-base font-semibold text-(--color-text-main)"
+            (click)="vm.confirmUseDetectedLocation()"
+          >
+            Usar ubicación
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

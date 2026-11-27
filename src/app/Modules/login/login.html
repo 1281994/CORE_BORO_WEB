@@ -1,0 +1,130 @@
+<main class="relative min-h-screen bg-(--color-brand-default) px-4 pb-14 pt-6 sm:pb-16 sm:pt-10">
+  <app-loader [active]="isLoading()"/>
+  <section
+    class="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-300 items-center justify-center sm:min-h-[calc(100vh-4rem)]">
+    <div
+      class="w-full max-w-97.5 rounded-xl border border-(--color-border-auth) bg-(--bg-form) px-5 pb-8 pt-7 sm:min-w-97.5 sm:rounded-2xl sm:px-8 sm:pb-10 sm:pt-9 md:px-10 md:pb-12 md:pt-10">
+      <img
+        src="/assets/AppLogo_Transparent.png"
+        alt="Logo B'ORO"
+        class="mx-auto h-18 w-36 object-contain sm:h-22 sm:w-44.5"
+      />
+
+      @if (loginStep() === 'username') {
+        <h1
+          class="mt-5 text-center text-[22px] font-semibold leading-tight text-(--color-brand-default) sm:mt-6 sm:text-[24px]">
+          Ingresa a tu cuenta
+        </h1>
+
+        <div class="mt-6">
+          <label for="username" class="relative block">
+            <img
+              src="/assets/UserName_icon.svg"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2"
+            />
+            <input
+              autofocus
+              id="username"
+              type="text"
+              [value]="username()"
+              (input)="onUsernameInput(usernameInput.value)"
+              (keyup.enter)="findUser(username())"
+              placeholder="Escriba su nombre de usuario"
+              class="h-10.5 w-full rounded-lg border border-(--color-border-default) bg-transparent pl-12 pr-4 text-base leading-normal text-(--color-brand-default) placeholder:text-(--color-bg-action-over) focus:border-(--color-brand-default) focus:outline-none"
+              [style.borderColor]="hasLoginError() ? 'var(--error-300, #e86e6f)' : null"
+              [style.borderWidth]="hasLoginError() ? '2px' : null"
+              [style.color]="hasLoginError() ? 'var(--error-900, #5c1010)' : null"
+              #usernameInput
+            />
+          </label>
+        </div>
+
+        @if (hasLoginError()) {
+          <p class="mt-6 text-center text-base leading-normal" [style.color]="'var(--error-900, #5c1010)'">
+            {{ loginErrorMessage() }}
+          </p>
+        }
+
+        <button type="button" class="mt-5 block w-full text-center text-sm leading-[1.4] text-(--color-brand-default)">
+          Recuperar aquí
+        </button>
+
+        <button
+          type="button"
+          [disabled]="isLoading()"
+          (click)="findUser(username())"
+          class="mt-8 h-10.5 w-full rounded-lg bg-(--color-brand-default) text-center text-[18px] font-semibold leading-normal text-(--color-text-nav) sm:mt-10 sm:text-[20px]"
+        >
+          Siguiente
+        </button>
+      } @else {
+        <p
+          class="mt-5 text-center text-[18px] font-semibold leading-[1.2] text-(--color-brand-default) sm:mt-6 sm:text-[20px]">
+          <span class="text-[18px] leading-[1.55]">Hola, </span>{{ username() }}
+        </p>
+
+        <div class="mt-6">
+          <label for="password" class="relative block">
+            <img
+              src="/assets/Password_icon.svg"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2"
+            />
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              [value]="password()"
+              (input)="onPasswordInput(passwordInput.value)"
+              (keyup.enter)="login(password())"
+              placeholder="Escriba su contraseña"
+              class="h-10.5 w-full rounded-lg border border-(--color-border-default) bg-transparent pl-12 pr-12 text-base leading-normal text-(--color-brand-default) placeholder:text-(--color-bg-action-over) focus:border-(--color-brand-default) focus:outline-none"
+              [style.borderColor]="hasLoginError() ? 'var(--error-300, #e86e6f)' : null"
+              [style.borderWidth]="hasLoginError() ? '2px' : null"
+              #passwordInput
+            />
+            <button
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [attr.aria-pressed]="showPassword()"
+              class="absolute right-4 top-1/2 -translate-y-1/2"
+            >
+              <img
+                src="/assets/Eye_icon.svg"
+                alt=""
+                aria-hidden="true"
+                class="h-6 w-6"
+              />
+            </button>
+          </label>
+        </div>
+
+        @if (hasLoginError()) {
+          <p class="mt-6 text-center text-base leading-normal" [style.color]="'var(--error-900, #5c1010)'">
+            {{ loginErrorMessage() }}
+          </p>
+        }
+        <!-- Open blank page for now -->
+        <button type="button"
+                class="mt-5 block w-full text-center text-sm leading-[1.4] text-(--color-brand-default)"
+                (click)="openRecoveryUrl()"
+        >
+          ¿Ha olvidado su contraseña?
+        </button>
+
+        <button
+          type="button"
+          (click)="login(passwordInput.value)"
+          class="mt-8 h-10.5 w-full rounded-xl bg-(--color-brand-default) text-center text-[18px] font-semibold leading-normal text-(--color-text-nav) sm:mt-10 sm:text-[20px]"
+        >
+          Siguiente
+        </button>
+      }
+    </div>
+  </section>
+
+  <app-footer variant="login"></app-footer>
+</main>

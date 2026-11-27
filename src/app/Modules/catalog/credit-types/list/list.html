@@ -1,0 +1,186 @@
+<div class="h-full w-full overflow-y-auto bg-(--color-bg-app) p-6">
+    @if (!showCreateForm()) {
+    <section
+        class="mx-auto max-w-full rounded-2xl border border-(--color-border-default) bg-(--bg-form) px-6 py-6 shadow-sm">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-semibold text-(--color-text-main)">Líneas de crédito</h2>
+                <p class="text-sm text-(--color-text-secondary)">Listado de líneas registradas.</p>
+            </div>
+            <button type="button"
+                class="rounded-lg bg-(--color-brand-default) px-4 py-2 text-sm font-semibold text-(--color-text-nav) hover:opacity-90 active:scale-95 transition-all shadow-sm"
+                (click)="openCreateForm()">
+                Agregar
+            </button>
+        </div>
+
+        @if (isLoading()) {
+        <p class="mb-8 text-sm text-(--color-text-secondary) animate-pulse">Cargando líneas...</p>
+        } @else {
+        <div class="mb-6 overflow-x-auto rounded-xl border border-(--color-border-default) bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-(--color-border-default)">
+                <thead class="bg-gray-50/50">
+                    <tr>
+                        <th
+                            class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
+                            ID</th>
+                        <th
+                            class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
+                            Línea</th>
+                        <th
+                            class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
+                            Descripción</th>
+                        <th
+                            class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
+                            Tasa</th>
+                        <th
+                            class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
+                            Tasa Pref.</th>
+                        <th
+                            class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
+                            Monto Máx.</th>
+                        <th
+                            class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
+                            Estado</th>
+                        <th
+                            class="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-(--color-text-secondary)">
+                            Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-(--color-border-default)">
+                    @for (item of creditTypes(); track item.creditTypeId) {
+                    <tr class="transition-colors hover:bg-gray-50/50"
+                        [class.bg-blue-50/30]="editingId() === item.creditTypeId">
+
+                        @if (editingId() === item.creditTypeId) {
+                        <td class="px-4 py-3">
+                            <span class="rounded bg-gray-100 px-2 py-1 font-mono text-xs">{{ item.creditTypeId }}</span>
+                        </td>
+                        <td class="px-4 py-3" [formGroup]="rowForm">
+                            <input formControlName="typeName" type="text"
+                                class="w-full rounded-md border border-(--color-border-default) bg-white px-2 py-1.5 text-sm text-(--color-text-main) focus:ring-2 focus:ring-(--color-brand-default) transition-all outline-hidden" />
+                        </td>
+                        <td class="px-4 py-3" [formGroup]="rowForm">
+                            <input formControlName="description" type="text"
+                                class="w-full rounded-md border border-(--color-border-default) bg-white px-2 py-1.5 text-sm text-(--color-text-main) focus:ring-2 focus:ring-(--color-brand-default) transition-all outline-hidden" />
+                        </td>
+                        <td class="px-4 py-3" [formGroup]="rowForm">
+                            <input formControlName="interestRate" type="number" step="0.01"
+                                class="w-24 rounded-md border border-(--color-border-default) bg-white px-2 py-1.5 text-sm text-(--color-text-main) focus:ring-2 focus:ring-(--color-brand-default) transition-all outline-hidden" />
+                        </td>
+                        <td class="px-4 py-3" [formGroup]="rowForm">
+                            <input formControlName="preferentialInterestRate" type="number" step="0.01"
+                                class="w-24 rounded-md border border-(--color-border-default) bg-white px-2 py-1.5 text-sm text-(--color-text-main) focus:ring-2 focus:ring-(--color-brand-default) transition-all outline-hidden" />
+                        </td>
+                        <td class="px-4 py-3" [formGroup]="rowForm">
+                            <input formControlName="maxAmount" type="number" step="0.01"
+                                class="w-32 rounded-md border border-(--color-border-default) bg-white px-2 py-1.5 text-sm text-(--color-text-main) focus:ring-2 focus:ring-(--color-brand-default) transition-all outline-hidden" />
+                        </td>
+                        <td class="px-4 py-3" [formGroup]="rowForm">
+                            <select formControlName="status"
+                                class="rounded-md border border-(--color-border-default) bg-white px-2 py-1.5 text-xs font-semibold text-(--color-text-main) focus:ring-2 focus:ring-(--color-brand-default) outline-hidden">
+                                <option [ngValue]="true">Activo</option>
+                                <option [ngValue]="false">Inactivo</option>
+                            </select>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <div class="flex justify-end gap-3">
+                                <button type="button"
+                                    class="text-green-600 hover:underline text-xs font-bold active:scale-95 transition-all"
+                                    (click)="saveEdit(item)">Guardar</button>
+                                <button type="button"
+                                    class="text-gray-500 hover:underline text-xs font-semibold active:scale-95 transition-all"
+                                    (click)="cancelEdit()">Cancelar</button>
+                            </div>
+                        </td>
+                        } @else {
+                        <td class="px-4 py-3 text-xs font-mono text-(--color-text-secondary)">{{ item.creditTypeId }}
+                        </td>
+                        <td class="px-4 py-3 text-sm text-(--color-text-secondary)" [class.opacity-50]="!item.status">{{
+                            item.typeName }}</td>
+                        <td class="px-4 py-3 text-sm text-(--color-text-secondary)" [class.opacity-50]="!item.status">{{
+                            item.description || '-' }}</td>
+                        <td class="px-4 py-3 text-sm font-semibold text-(--color-text-secondary)"
+                            [class.opacity-50]="!item.status">{{ formatPercentage(item.interestRate) }}</td>
+                        <td class="px-4 py-3 text-sm font-semibold text-(--color-text-secondary)"
+                            [class.opacity-50]="!item.status">{{ formatPercentage(item.preferentialInterestRate) }}</td>
+                        <td class="px-4 py-3 text-sm font-semibold text-(--color-text-secondary)"
+                            [class.opacity-50]="!item.status">{{ formatCurrency(item.maxAmount) }}</td>
+                        <td class="px-4 py-3">
+                            <span
+                                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                                [class.bg-green-100]="item.status" [class.text-green-700]="item.status"
+                                [class.bg-gray-100]="!item.status" [class.text-gray-600]="!item.status">
+                                <span class="mr-1.5 h-1.5 w-1.5 rounded-full" [class.bg-green-500]="item.status"
+                                    [class.bg-gray-400]="!item.status"></span>
+                                {{ item.status ? 'Activo' : 'Inactivo' }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <button type="button"
+                                class="text-(--color-brand-default) hover:underline text-xs font-bold active:scale-95 transition-all"
+                                (click)="startEdit(item)">Actualizar</button>
+                        </td>
+                        }
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="8" class="px-4 py-8 text-center text-sm text-(--color-text-secondary)">No hay
+                            líneas registradas.</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (loadError()) {
+        <div class="rounded-xl bg-red-50 p-6 text-center border border-red-100 mb-6">
+            <p class="text-red-700 font-medium mb-3">{{ loadError() }}</p>
+            <button (click)="loadCreditTypes()"
+                class="text-xs font-black uppercase tracking-widest text-red-600 hover:text-red-800 underline decoration-2 underline-offset-4 active:scale-95 transition-all">
+                Reintentar conexión
+            </button>
+        </div>
+        }
+        }
+    </section>
+    } @else {
+        <app-credit-type-form (cancel)="closeCreateForm()" (saved)="onFormSaved()">
+        </app-credit-type-form>
+    }
+    <!-- Feedback Modal -->
+    @if (showFeedbackModal()) {
+    <div
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-300">
+        <div class="w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl animate-in zoom-in duration-300">
+            <div class="mb-6 flex flex-col items-center text-center">
+                @if (modalType() === 'success') {
+                <div
+                    class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-100 border-4 border-white shadow-sm">
+                    <svg class="h-10 w-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        stroke-width="3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                } @else {
+                <div
+                    class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-red-100 border-4 border-white shadow-sm">
+                    <svg class="h-10 w-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        stroke-width="3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </div>
+                }
+                <h3 class="text-xl font-black text-(--color-text-main)">{{ modalType() === 'success' ? 'Éxito' : 'Error'
+                    }}</h3>
+                <p class="mt-2 text-sm text-(--color-text-secondary) font-medium">{{ modalMessage() }}</p>
+            </div>
+            <button type="button"
+                class="w-full rounded-2xl bg-(--color-brand-default) py-3.5 text-base font-bold text-(--color-text-nav) shadow-lg transition-all hover:opacity-90 active:scale-95"
+                (click)="closeFeedbackModal()">
+                Entendido
+            </button>
+        </div>
+    </div>
+    }
+</div>

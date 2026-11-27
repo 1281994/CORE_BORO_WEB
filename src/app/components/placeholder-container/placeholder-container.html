@@ -1,0 +1,12 @@
+<section class="flex flex-1 h-full w-full rounded-xl border border-dashed border-(--color-bg-action-over) bg-white/50 p-4 sm:p-6">
+  <div class="flex w-full h-full flex-1 flex-col">
+    <div class="w-full">
+      <app-breadcrumbs [items]="breadcrumbs()"></app-breadcrumbs>
+    </div>
+    <h1 class="text-lg font-semibold text-(--color-text-main) sm:text-xl">Contenedor</h1>
+    <p class="mt-2 text-sm leading-[1.4] text-(--color-text-secondary)">Módulo seleccionado: {{ moduleName() }}</p>
+    <p class="text-sm leading-[1.4] text-(--color-text-secondary)">Sucursal seleccionada: {{ branchName() }}</p>
+    <p class="text-sm leading-[1.4] text-(--color-text-secondary)">Contenido placeholder para carga dinámica desde el sidebar.</p>
+    <div class="mt-4 flex-1 rounded-lg border border-(--color-border-soft) bg-(--bg-form)"></div>
+  </div>
+</section>

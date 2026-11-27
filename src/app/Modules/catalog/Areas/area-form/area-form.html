@@ -1,0 +1,120 @@
+<section class="mx-auto max-w-full rounded-2xl border border-(--color-border-default) bg-(--bg-form) px-6 py-6 md:mx-20">
+  @if (!isCreateMode()) {
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-semibold text-(--color-text-main)">Zonas registradas</h2>
+        <p class="text-sm text-(--color-text-secondary)">Listado actual de zonas.</p>
+      </div>
+      <button
+        type="button"
+        class="rounded-lg bg-(--color-brand-default) px-4 py-2 text-sm font-semibold text-(--color-text-nav)"
+        (click)="openCreateForm()"
+      >
+        Agregar zona
+      </button>
+    </div>
+
+    @if (areasLoadError()) {
+      <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p>{{ areasLoadError() }}</p>
+        <button
+          type="button"
+          class="mt-2 rounded-md bg-(--color-brand-default) px-3 py-1.5 text-xs font-medium text-(--color-text-nav)"
+          (click)="retryLoadAreas()"
+        >
+          Reintentar
+        </button>
+      </div>
+    }
+
+    @if (isLoadingAreas()) {
+      <p class="text-sm text-(--color-text-secondary)">Cargando zonas...</p>
+    } @else {
+      <div class="overflow-x-auto rounded-lg border border-(--color-border-default)">
+        <table class="min-w-full divide-y divide-(--color-border-default)">
+          <thead class="bg-(--color-bg-app)">
+            <tr>
+              <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-(--color-text-secondary)">Código</th>
+              <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-(--color-text-secondary)">Zona</th>
+              <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-(--color-text-secondary)">Sucursales</th>
+              <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-(--color-text-secondary)">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (area of areas(); track area.areaId) {
+              <tr class="border-t border-(--color-border-default)">
+                <td class="px-4 py-2 text-sm text-(--color-text-main)">{{ area.areaCode }}</td>
+                <td class="px-4 py-2 text-sm text-(--color-text-main)">{{ area.name }}</td>
+                <td class="px-4 py-2 text-sm text-(--color-text-main)">{{ area.totalBranches }}</td>
+                <td class="px-4 py-2 text-sm text-(--color-text-main)">{{ area.status ? 'Activo' : 'Inactivo' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="px-4 py-6 text-center text-sm text-(--color-text-secondary)">No hay zonas registradas.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else {
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-semibold text-(--color-text-main)">Crear zona</h2>
+        <p class="text-sm text-(--color-text-secondary)">Registra una nueva zona para el catálogo.</p>
+      </div>
+      <button
+        type="button"
+        class="rounded-lg border border-(--color-border-default) px-4 py-2 text-sm font-semibold text-(--color-text-main)"
+        (click)="cancelCreateForm()"
+      >
+        Volver al listado
+      </button>
+    </div>
+
+    <form class="flex flex-col gap-4" [formGroup]="areaForm" (ngSubmit)="submit()">
+    <div class="flex flex-col gap-2">
+      <label for="name" class="text-base text-(--color-text-main)">Nombre</label>
+      <input
+        id="name"
+        formControlName="name"
+        type="text"
+        class="h-10 rounded-lg border border-(--color-border-default) bg-white px-3 text-base text-(--color-text-main)"
+      />
+      @if (controlHasError('name')) {
+        <p class="text-xs text-red-700">El nombre de zona es obligatorio.</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="areaCode" class="text-base text-(--color-text-main)">Código de zona</label>
+      <input
+        id="areaCode"
+        formControlName="areaCode"
+        type="text"
+        [readOnly]="true"
+        [placeholder]="'El código se generará automáticamente'"
+        class="h-10 rounded-lg border border-(--color-border-default) bg-white px-3 text-base text-(--color-text-main)"
+      />
+    </div>
+
+    @if (submitError()) {
+      <p class="text-sm text-red-700">{{ submitError() }}</p>
+    }
+
+    @if (submitSuccess()) {
+      <p class="text-sm text-green-700">{{ submitSuccess() }}</p>
+    }
+
+      <div class="pt-2">
+        <button
+          type="submit"
+          [disabled]="isSubmitting()"
+          class="min-w-32 rounded-lg bg-(--color-brand-default) px-5 py-2.5 text-sm font-semibold text-(--color-text-nav) disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {{ isSubmitting() ? 'Guardando...' : 'Crear zona' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

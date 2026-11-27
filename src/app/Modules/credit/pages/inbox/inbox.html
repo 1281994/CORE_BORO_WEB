@@ -1,0 +1,479 @@
+@if (showEditModal() && editingCredit()) {
+  <!-- Sección de edición que reemplaza la tabla -->
+  <div class="flex flex-col w-full flex-1 min-h-0 px-4">
+    <!-- Header con breadcrumb y botón volver -->
+    <div class="mb-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button 
+          (click)="closeEditModal()" 
+          class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          Volver a la bandeja
+        </button>
+        <div>
+          <h2 class="text-xl font-semibold text-slate-800">Editar Solicitud de Crédito</h2>
+          <p class="text-sm text-slate-500">Cliente: {{ editingCredit()?.customerName }} | Caso: {{ editingCredit()?.caseCode }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulario de edición (ocupa todo el espacio) -->
+    <div class="flex-1 min-h-0 overflow-y-auto rounded-2xl border border-slate-200 bg-white">
+      <div class="p-6">
+        <app-credit-request-form
+          [editMode]="true"
+          [editData]="editingCredit()"
+          [customerId]="editingCredit()?.applicationId ?? 0"
+          [customerName]="editingCredit()?.customerName ?? ''"
+          [qualitativeEvaluations]="qualitativeEvaluationsForEdit()"
+          [quantitativeEvaluation]="quantitativeEvaluationForEdit()"
+          [assets]="assetsForEdit()"
+          [initialQualitativeEvaluationId]="selectedQualitativeEvaluationId()"
+          (cancel)="closeEditModal()"
+          (editComplete)="handleEditCreditSave()">
+        </app-credit-request-form>
+      </div>
+    </div>
+  </div>
+} @else if (currentSection() === 'inbox') {
+<section class="flex w-full flex-1 flex-col min-h-0 px-4">
+
+  <!-- Header -->
+  <div class="mb-4 flex items-center justify-between">
+    <app-breadcrumbs [items]="breadcrumbItems()"></app-breadcrumbs>
+
+    <div class="text-sm text-(--color-text-secondary)">
+      {{ rangeStart() }}-{{ rangeEnd() }}/{{ totalItems() }}
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="mb-4 rounded-2xl border border-(--color-border-muted) bg-white p-4 shadow-sm">
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
+
+      <input
+        type="text"
+        placeholder="Cliente"
+        [(ngModel)]="filters.analystName"
+        class="input" />
+
+      <input
+        type="number"
+        placeholder="Monto mínimo"
+        [(ngModel)]="filters.minAmount"
+        class="input" />
+
+      <input
+        type="number"
+        placeholder="Monto máximo"
+        [(ngModel)]="filters.maxAmount"
+        class="input" />
+
+      <input
+        type="date"
+        [(ngModel)]="filters.dateFrom"
+        class="input" />
+
+      <input
+        type="date"
+        [(ngModel)]="filters.dateTo"
+        class="input" />
+
+      <select [(ngModel)]="filters.sortOrder" class="input">
+        <option value="desc">Más recientes</option>
+        <option value="asc">Más antiguos</option>
+      </select>
+
+    </div>
+
+    <div class="mt-3 flex justify-end gap-2">
+      <button
+        class="btn-secondary"
+        (click)="resetFilters()">
+        Limpiar
+      </button>
+
+      <button
+        class="btn-primary"
+        (click)="applyFilters()">
+        Filtrar
+      </button>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <app-loader [active]="isLoading()"></app-loader>
+
+  <!-- Tabla -->
+  <div class="flex-1 min-h-0 overflow-y-auto rounded-2xl border border-(--color-border-muted) bg-white">
+
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left">
+          <th class="th">Caso</th>
+          <th class="th">Cliente</th>
+          <th class="th">Fecha</th>
+          <th class="th">Monto</th>
+          <th class="th">Oficial</th>
+          <th class="th">Tipo Crédito</th>
+          <th class="th">Estado</th>
+          <th class="th"></th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (item of inboxItems(); track item.applicationId) {
+        <tr class="tr">
+          <td class="td font-medium">{{ item.caseCode }}</td>
+          <td class="td">{{ item.customerName }}</td>
+          <td class="td">{{ formatDate(item.applicationDate) }}</td>
+          <td class="td">{{ formatMoney(item.amountRequested) }}</td>
+          <td class="td">{{ item.creditOfficerName }}</td>
+           <td class="td">
+            <span class="badge" [ngClass]="getCreditTypeClass(item.creditClassification)">
+              {{ item.creditClassification }}
+            </span>
+          </td>
+          <td class="td">
+            <span
+              class="badge"
+              [ngClass]="getStatusClass(item.applicationStatus)">
+              {{ item.applicationStatus }}
+            </span>
+          </td>
+          <td class="td relative">
+            <div class="relative" (click)="$event.stopPropagation()">
+              <button
+                (click)="toggleActionMenu(item.applicationId, $event)"
+                class="action-menu-button inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                </svg>
+              </button>
+              
+              @if (activeActionMenuId() === item.applicationId) {
+                <div class="fixed z-[100] w-48 rounded-xl border border-slate-200 bg-white py-1 shadow-lg" 
+                    [style.top.px]="getDropdownPosition().top"
+                    [style.left.px]="getDropdownPosition().left">
+                  <button
+                    (click)="viewDetail(item); closeActionMenu()"
+                    class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                    Ver Detalle
+                  </button>
+                  <button
+                    (click)="editCredit(item); closeActionMenu()"
+                    class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    Editar Solicitud
+                  </button>
+                  <button
+                    (click)="processCredit(item); closeActionMenu()"
+                    class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-amber-700 transition hover:bg-amber-50">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Procesar
+                  </button>
+                </div>
+              }
+            </div>
+          </td>
+        </tr>
+        }
+
+        @if (!isLoading() && inboxItems().length === 0) {
+        <tr>
+          <td colspan="7" class="py-6 text-center text-(--color-text-muted)">
+            No hay solicitudes en bandeja
+          </td>
+        </tr>
+        }
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="mt-4 flex items-center justify-between">
+
+    <div class="flex items-center gap-2">
+      <button (click)="setPage(currentPage() - 1)" class="btn-secondary-sm">Anterior</button>
+
+      <span class="text-sm text-(--color-text-secondary)">
+        Página {{ currentPage() }} de {{ totalPages() }}
+      </span>
+
+      <button (click)="setPage(currentPage() + 1)" class="btn-secondary-sm">Siguiente</button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <label class="text-sm">Filas</label>
+      <select (change)="setPageSize($any($event.target).value)" class="input-sm">
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="20">20</option>
+      </select>
+    </div>
+
+  </div>
+
+</section>
+
+} @else {
+  <div class="px-4">
+    <app-credit-detail
+      [creditDetail]="selectedCreditDetail()"
+      (back)="goBackToInbox()" />
+  </div>
+}
+
+@if (showDecisionModal()) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+  <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-200 flex flex-col">
+    
+    <!-- Header con gradiente (fijo) -->
+    <div class="bg-gradient-to-r from-slate-800 to-slate-700 px-6 py-4 rounded-t-2xl flex-shrink-0">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white">Procesar Solicitud de Crédito</h2>
+          <p class="text-sm text-slate-300 mt-1">Complete la información para continuar con el proceso</p>
+        </div>
+        <button 
+          (click)="closeDecisionModal()"
+          class="text-white/70 hover:text-white transition-colors">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenido con scroll -->
+    <div class="flex-1 overflow-y-auto p-6">
+      <!-- Tarjeta de información de la solicitud -->
+      <div class="mb-6 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Caso</p>
+            <p class="text-lg font-bold text-slate-800">{{ selectedItem()?.caseCode }}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Estado Actual</p>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+              [ngClass]="getStatusClass(selectedItem()?.applicationStatus!)">
+              <span class="h-1.5 w-1.5 rounded-full" 
+                [class.bg-blue-500]="selectedItem()?.applicationStatus === 'PREAPROBADO'"
+                [class.bg-amber-500]="selectedItem()?.applicationStatus === 'EN VALIDACION'"
+                [class.bg-green-500]="selectedItem()?.applicationStatus === 'APROBADO'"
+                [class.bg-red-500]="selectedItem()?.applicationStatus === 'RECHAZADO'"></span>
+              {{ selectedItem()?.applicationStatus }}
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Cliente</p>
+            <p class="text-sm font-medium text-slate-700">{{ selectedCustomerName() }}</p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Oficial de Crédito</p>
+            <p class="text-sm font-medium text-slate-700">{{ selectedOfficer() }}</p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Fecha de Solicitud</p>
+            <p class="text-sm font-medium text-slate-700">{{ formatDate(selectedItem()?.applicationDate!) }}</p>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Tipo de Crédito</p>
+            <span class="inline-flex px-2 py-0.5 rounded text-xs font-medium"
+              [ngClass]="getCreditTypeClass(selectedItem()?.creditClassification!)">
+              {{ selectedItem()?.creditClassification }}
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-200">
+          <div class="flex justify-between items-center">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Monto Solicitado</p>
+              <p class="text-2xl font-bold text-slate-800">{{ formatMoney(selectedAmountRequested()) }}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Capacidad de Pago</p>
+              <p class="text-lg font-bold text-emerald-600">{{ formatMoney(selectedItem()?.paymentFeeMax || 0) }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector de Estado -->
+      <div class="mb-6">
+        <label class="block text-sm font-semibold text-slate-700 mb-3">
+          Nuevo Estado de la Solicitud
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          @for (status of availableStatuses(); track status.value) {
+            <button
+              type="button"
+              (click)="selectedStatus.set(status.value)"
+              class="relative flex items-center gap-3 rounded-xl border-2 p-4 transition-all duration-200 hover:shadow-md text-left"
+              [class.border-emerald-500]="selectedStatus() === status.value && status.value === 'APROBADO'"
+              [class.bg-emerald-50]="selectedStatus() === status.value && status.value === 'APROBADO'"
+              [class.border-red-500]="selectedStatus() === status.value && status.value === 'RECHAZADO'"
+              [class.bg-red-50]="selectedStatus() === status.value && status.value === 'RECHAZADO'"
+              [class.border-amber-500]="selectedStatus() === status.value && status.value === 'EN VALIDACION'"
+              [class.bg-amber-50]="selectedStatus() === status.value && status.value === 'EN VALIDACION'"
+              [class.border-blue-500]="selectedStatus() === status.value && status.value === 'PREAPROBADO'"
+              [class.bg-blue-50]="selectedStatus() === status.value && status.value === 'PREAPROBADO'"
+              [class.border-slate-200]="selectedStatus() !== status.value"
+              [class.bg-white]="selectedStatus() !== status.value">
+              
+              <div class="flex h-10 w-10 items-center justify-center rounded-full flex-shrink-0"
+                [class.bg-emerald-100]="status.value === 'APROBADO'"
+                [class.bg-red-100]="status.value === 'RECHAZADO'"
+                [class.bg-amber-100]="status.value === 'EN VALIDACION'"
+                [class.bg-blue-100]="status.value === 'PREAPROBADO'"
+                [class.bg-slate-100]="!['APROBADO', 'RECHAZADO', 'EN VALIDACION', 'PREAPROBADO'].includes(status.value)">
+                <svg class="h-5 w-5" [class.text-emerald-600]="status.value === 'APROBADO'"
+                  [class.text-red-600]="status.value === 'RECHAZADO'"
+                  [class.text-amber-600]="status.value === 'EN VALIDACION'"
+                  [class.text-blue-600]="status.value === 'PREAPROBADO'"
+                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  @if (status.value === 'APROBADO') {
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  }
+                  @if (status.value === 'RECHAZADO') {
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  }
+                  @if (status.value === 'EN VALIDACION') {
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  }
+                  @if (status.value === 'PREAPROBADO') {
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                  }
+                </svg>
+              </div>
+              
+              <div class="flex-1">
+                <p class="font-bold text-slate-800">{{ status.label }}</p>
+                <p class="text-xs text-slate-500">{{ status.description }}</p>
+              </div>
+              
+              @if (selectedStatus() === status.value) {
+                <div class="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full"
+                  [class.bg-emerald-500]="status.value === 'APROBADO'"
+                  [class.bg-red-500]="status.value === 'RECHAZADO'"
+                  [class.bg-amber-500]="status.value === 'EN VALIDACION'"
+                  [class.bg-blue-500]="status.value === 'PREAPROBADO'">
+                  <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                </div>
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Monto Aprobado (solo visible cuando se selecciona APROBADO) -->
+      @if (selectedStatus() === 'APROBADO') {
+        <div class="mb-6 animate-in slide-in-from-top-2 duration-200">
+          <label class="block text-sm font-semibold text-slate-700 mb-2">
+            Monto Aprobado *
+          </label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-semibold">C$</span>
+            <input
+              type="number"
+              class="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-3 text-base text-slate-800 transition-all focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
+              [ngModel]="decisionAmount()"
+              (ngModelChange)="decisionAmount.set($event)"
+              placeholder="0.00" />
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            Monto máximo permitido: {{ formatMoney(selectedAmountRequested()) }}
+          </p>
+        </div>
+      }
+
+      <!-- Observaciones -->
+      <div class="mb-6">
+        <label class="block text-sm font-semibold text-slate-700 mb-2">
+          Observaciones
+        </label>
+        <textarea
+          rows="3"
+          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-800 transition-all focus:border-slate-400 focus:ring-2 focus:ring-slate-200 outline-none resize-none"
+          [ngModel]="decisionObservations()"
+          (ngModelChange)="decisionObservations.set($event)"
+          placeholder="Ingrese observaciones sobre la decisión..."></textarea>
+      </div>
+
+      <!-- Error -->
+      @if (decisionError()) {
+        <div class="mb-4 rounded-xl bg-red-50 border border-red-200 p-3 animate-in shake duration-300">
+          <div class="flex items-center gap-2">
+            <svg class="h-5 w-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <p class="text-sm text-red-700">{{ decisionError() }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Actions (fijo) -->
+    <div class="flex gap-3 p-6 pt-0 border-t border-slate-100 flex-shrink-0">
+      <button
+        type="button"
+        (click)="closeDecisionModal()"
+        class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-95">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        [disabled]="decisionLoading() || !selectedStatus() || (selectedStatus() === 'APROBADO' && !decisionAmount())"
+        (click)="submitDecisionWithStatus()"
+        class="flex-1 rounded-xl px-4 py-3 text-base font-bold text-white shadow-lg transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        [class.bg-gradient-to-r]="selectedStatus() === 'APROBADO'"
+        [class.from-emerald-600]="selectedStatus() === 'APROBADO'"
+        [class.to-emerald-500]="selectedStatus() === 'APROBADO'"
+        [class.bg-red-600]="selectedStatus() === 'RECHAZADO'"
+        [class.bg-amber-600]="selectedStatus() === 'EN VALIDACION'"
+        [class.bg-blue-600]="selectedStatus() === 'PREAPROBADO'"
+        [class.bg-slate-400]="!selectedStatus()">
+        
+        @if (decisionLoading()) {
+          <svg class="h-5 w-5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Procesando...
+        } @else {
+          @if (selectedStatus() === 'APROBADO') {
+            Aprobar Solicitud
+          } @else if (selectedStatus() === 'RECHAZADO') {
+            Rechazar Solicitud
+          } @else if (selectedStatus() === 'EN VALIDACION') {
+            Enviar a Validación
+          } @else if (selectedStatus() === 'PREAPROBADO') {
+            Preaprobar Solicitud
+          } @else {
+            Confirmar
+          }
+        }
+      </button>
+    </div>
+  </div>
+</div>
+}

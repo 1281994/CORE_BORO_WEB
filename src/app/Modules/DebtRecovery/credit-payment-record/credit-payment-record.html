@@ -1,0 +1,43 @@
+<section class="rounded-2xl border border-(--color-border-muted) bg-white p-4">
+  <h3 class="mb-4 text-base font-semibold text-(--color-brand-default)">Registrar pago</h3>
+
+  <form class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div>
+      <label class="mb-1 block text-sm text-(--color-text-secondary)">Número del crédito (Caso)</label>
+      <input
+        type="text"
+        class="input"
+        [(ngModel)]="form.caseCode"
+        name="caseCode"
+        readonly />
+    </div>
+
+    <div>
+      <label class="mb-1 block text-sm text-(--color-text-secondary)">Número de cuota</label>
+      <input
+        type="number"
+        class="input"
+        [(ngModel)]="form.installmentNumber"
+        name="installmentNumber" />
+    </div>
+
+    <div>
+      <label class="mb-1 block text-sm text-(--color-text-secondary)">Monto pagado</label>
+      <input
+        type="number"
+        step="0.01"
+        class="input"
+        [(ngModel)]="form.paidAmount"
+        name="paidAmount" />
+    </div>
+
+    <div>
+      <label class="mb-1 block text-sm text-(--color-text-secondary)">Fecha de pago</label>
+      <input
+        type="date"
+        class="input"
+        [(ngModel)]="form.paymentDate"
+        name="paymentDate" />
+    </div>
+  </form>
+</section>

@@ -1,0 +1,110 @@
+<section class="space-y-5">
+	<div class="grid gap-3 md:grid-cols-4">
+		<div class="rounded-2xl border border-(--color-border-muted) bg-(--color-bg-section) px-4 py-3">
+			<span class="block text-xs uppercase tracking-wide text-(--color-text-secondary)">Caso</span>
+			<strong class="mt-1 block text-sm text-(--color-text-main)">{{ creditItem()?.caseCode ?? '-' }}</strong>
+		</div>
+
+		<div class="rounded-2xl border border-(--color-border-muted) bg-(--color-bg-section) px-4 py-3 md:col-span-2">
+			<span class="block text-xs uppercase tracking-wide text-(--color-text-secondary)">Cliente</span>
+			<strong class="mt-1 block text-sm text-(--color-text-main)">{{ creditItem()?.customerName ?? '-' }}</strong>
+		</div>
+
+		<div class="rounded-2xl border border-(--color-border-muted) bg-(--color-bg-section) px-4 py-3">
+			<span class="block text-xs uppercase tracking-wide text-(--color-text-secondary)">Sucursal</span>
+			<strong class="mt-1 block text-sm text-(--color-text-main)">{{ creditItem()?.branchName ?? '-' }}</strong>
+		</div>
+	</div>
+
+	<div class="grid gap-3 md:grid-cols-3">
+		<div class="rounded-2xl border border-(--color-border-muted) px-4 py-3">
+			<span class="block text-xs uppercase tracking-wide text-(--color-text-secondary)">Total en mora</span>
+			<strong class="mt-1 block text-base text-(--color-text-main)">{{ formatMoney(creditItem()?.totalAmountDea) }}</strong>
+		</div>
+
+		<div class="rounded-2xl border border-(--color-border-muted) px-4 py-3">
+			<span class="block text-xs uppercase tracking-wide text-(--color-text-secondary)">Cuotas vencidas</span>
+			<strong class="mt-1 block text-base text-(--color-text-main)">{{ creditItem()?.expiredFees ?? '-' }}</strong>
+		</div>
+
+		<div class="rounded-2xl border border-(--color-border-muted) px-4 py-3">
+			<span class="block text-xs uppercase tracking-wide text-(--color-text-secondary)">Días de mora</span>
+			<strong class="mt-1 block text-base text-(--color-text-main)">{{ creditItem()?.daysOverdue ?? '-' }}</strong>
+		</div>
+	</div>
+
+	@if (errorMessage()) {
+		<div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+			{{ errorMessage() }}
+		</div>
+	}
+
+	@if (isLoading()) {
+		<div class="rounded-2xl border border-(--color-border-muted) bg-white px-4 py-10 text-center text-sm text-(--color-text-secondary)">
+			Cargando acuerdos de pago...
+		</div>
+	} @else if (agreements().length === 0) {
+		<div class="rounded-2xl border border-dashed border-(--color-border-muted) bg-(--color-bg-section) px-4 py-10 text-center text-sm text-(--color-text-secondary)">
+			No hay acuerdos de pago registrados para este crédito.
+		</div>
+	} @else {
+		<div class="overflow-hidden rounded-2xl border border-(--color-border-muted) bg-white">
+			<div class="overflow-x-auto">
+				<table class="w-full min-w-280 text-sm">
+					<thead>
+						<tr class="bg-(--color-bg-section) text-left text-xs font-semibold uppercase tracking-wide text-(--color-text-secondary)">
+							<th class="px-4 py-3">Código</th>
+							<th class="px-4 py-3">Estado</th>
+							<th class="px-4 py-3 text-right">Monto acordado</th>
+							<th class="px-4 py-3 text-center">Cuotas</th>
+							<th class="px-4 py-3 text-right">Monto/cuota</th>
+							<th class="px-4 py-3">Frecuencia</th>
+							<th class="px-4 py-3">Inicio</th>
+							<th class="px-4 py-3">Empleado</th>
+							<th class="px-4 py-3">Creado</th>
+							<th class="px-4 py-3 text-center">Acciones</th>
+						</tr>
+					</thead>
+
+					<tbody>
+						@for (agreement of agreements(); track agreement.paymentAgreementId) {
+							<tr class="border-t border-(--color-border-muted) align-top text-(--color-text-main)">
+								<td class="px-4 py-3 font-medium">{{ agreement.agreementCode }}</td>
+								<td class="px-4 py-3">
+									<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" [class]="'inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ' + getStatusClass(agreement.status)">
+										{{ agreement.status }}
+									</span>
+								</td>
+								<td class="px-4 py-3 text-right font-semibold">{{ formatMoney(agreement.totalAgreedAmount) }}</td>
+								<td class="px-4 py-3 text-center font-medium">{{ agreement.totalInstallments }}</td>
+								<td class="px-4 py-3 text-right">{{ formatMoney(agreement.installmentAmount) }}</td>
+								<td class="px-4 py-3">{{ agreement.paymentFrequency }}</td>
+								<td class="px-4 py-3">{{ formatDate(agreement.startDate) }}</td>
+								<td class="px-4 py-3">{{ agreement.employeeName }}</td>
+								<td class="px-4 py-3">{{ formatDate(agreement.createdAt) }}</td>
+								<td class="px-4 py-3 text-center">
+									<button
+										type="button"
+										class="btn-primary-sm"
+										[disabled]="downloadingAgreementId() === agreement.paymentAgreementId"
+										(click)="downloadAgreementPdf(agreement)">
+										{{ downloadingAgreementId() === agreement.paymentAgreementId ? 'Generando…' : 'PDF' }}
+									</button>
+								</td>
+							</tr>
+
+							@if (agreement.observaciones) {
+								<tr class="border-t border-(--color-border-muted) bg-(--color-bg-section)/60">
+									<td colspan="10" class="px-4 py-3 text-sm text-(--color-text-secondary)">
+										<strong class="mr-2 text-(--color-text-main)">Observaciones:</strong>
+										{{ agreement.observaciones }}
+									</td>
+								</tr>
+							}
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	}
+</section>

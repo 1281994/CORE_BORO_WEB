@@ -1,0 +1,425 @@
+<div class="space-y-4" [formGroup]="vm.customerForm">
+  <div class="fixed bottom-28 right-4 z-50 w-[calc(100%-2rem)] max-w-140 pointer-events-none sm:right-8 lg:bottom-32 lg:right-12">
+    @if (vm.isSavedNotificationVisible()) {
+      <div class="credit-save-toast bg-[#ecf9ef] border border-[#98dfb0] rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.14)] p-5 sm:p-6 flex items-center justify-between gap-5 text-slate-700">
+        <div class="flex flex-col items-start justify-center">
+          <h3 class="text-lg font-bold text-green-900 leading-tight mb-1">¡Progreso guardado!</h3>
+          <p class="text-sm leading-relaxed text-green-800 max-w-100">
+            Hemos guardado tus respuestas con éxito. Puedes retomar el flujo de la evaluación con la siguiente variable de
+            la evaluación.
+          </p>
+        </div>
+
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+          class="h-14 w-14 text-green-600 shrink-0">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_180px]">
+    <div class="space-y-1">
+      <label class="block text-base leading-6 text-(--color-text-main)">Fecha de evaluación</label>
+      <mat-form-field class="w-full size-16">
+        <input
+          matInput
+          formControlName="creditEvaluationDate"
+          [matDatepicker]="creditEvaluationDatePicker"
+          placeholder="Seleccionar fecha"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="creditEvaluationDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #creditEvaluationDatePicker></mat-datepicker>
+      </mat-form-field>
+    </div>
+
+    <div class="overflow-hidden rounded-lg border border-(--color-border-default) bg-(--color-bg-section)">
+      <div class="bg-(--color-secondary-brand) px-2 py-1 text-base text-(--color-text-main)">Indicadores de valoración</div>
+      <div class="space-y-1 px-2 py-1 text-sm text-(--color-text-main)">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold">Negativo</span>
+          <span>1.0 - 2.33</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-semibold">Regular</span>
+          <span>2.34 - 3.67</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-semibold">Positivo</span>
+          <span>3.68 - 5.0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-2">
+    <button
+      type="button"
+      class="flex w-full items-center justify-between rounded-lg border border-(--color-border-default) bg-(--color-bg-section) px-4 py-2 text-left text-2xl font-semibold text-(--color-text-main)"
+      (click)="vm.toggleCreditAccordion('qualitative')"
+      aria-expanded="{{ vm.isCreditQualitativeAccordionOpen() }}"
+    >
+      <span>Evaluación cualitativa</span>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5 transition-transform" [class.rotate-180]="vm.isCreditQualitativeAccordionOpen()" aria-hidden="true">
+        <path d="M6 9l6 6 6-6"></path>
+      </svg>
+    </button>
+
+    @if (vm.isCreditQualitativeAccordionOpen()) {
+      <div class="space-y-6">
+        <div class="rounded-lg border border-(--color-border-muted) bg-white p-4" [formGroup]="vm.qualitativeQuestionnaireSelectorForm">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="space-y-1">
+              <label class="block text-base leading-6 text-(--color-text-main)">Tipo de cuestionario</label>
+              <select
+                formControlName="questionnaireId"
+                class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base text-(--color-text-main)"
+                (change)="vm.onQualitativeQuestionnaireGlobalChange()"
+              >
+                <option [ngValue]="null">Seleccione</option>
+                @for (questionnaire of vm.getQualitativeQuestionnaireOptions(); track questionnaire.questionnaireId) {
+                  <option [ngValue]="questionnaire.questionnaireId">
+                    {{ vm.getCreditQuestionnaireSelectLabel(questionnaire) }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-base leading-6 text-(--color-text-main)">Código</label>
+              <input
+                [value]="vm.getSelectedQualitativeQuestionnaireCode()"
+                readonly
+                class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-2 text-base text-(--color-text-main)"
+              />
+            </div>
+          </div>
+
+          @if (vm.qualitativeQuestionnaireSelectorForm.controls.questionnaireId.value === null) {
+            <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              Seleccione un cuestionario para aplicarlo a Solicitante, Referente 1 y Referente 2.
+            </p>
+          }
+
+          @if (vm.getSelectedCustomerRequestedAmountLabel(); as requestedAmountLabel) {
+            <p class="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+              Monto solicitado del prospecto: <span class="font-semibold">{{ requestedAmountLabel }}</span>.
+              Los pesos (%) de cada variable se calculan con este monto.
+            </p>
+          } @else {
+            <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              No se encontró el monto solicitado del prospecto. Los pesos (%) quedarán en 0 hasta que el backend envíe
+              <span class="font-mono">amount</span> en la lista de clientes.
+            </p>
+          }
+
+          @if (vm.creditQualitativeWeightsLoadError()) {
+            <p class="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+              {{ vm.creditQualitativeWeightsLoadError() }}
+            </p>
+          }
+        </div>
+
+        @for (qBlock of vm.qualitativeEvaluationSources; track qBlock.key) {
+          <div class="space-y-3 rounded-lg border border-(--color-border-muted) bg-(--color-bg-section)/40 p-3">
+            <h3 class="text-lg font-semibold text-(--color-brand-default)">{{ qBlock.label }}</h3>
+            <div class="overflow-x-auto rounded-lg border border-(--color-border-default) bg-white">
+              <table class="w-full min-w-150 table-auto">
+                <thead>
+                  <tr class="h-10 bg-(--color-brand-default) text-left text-base text-(--color-text-nav)">
+                    <th class="px-3 font-normal">Variable</th>
+                    <th class="px-3 font-normal">Peso (%)</th>
+                    <th class="px-3 font-normal">Calificación</th>
+                    <th class="px-3 font-normal">Valoración</th>
+                    <th class="px-3 font-normal">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (criterion of vm.getQualitativeCriteriaForSource(qBlock.key); track $index) {
+                    <tr class="text-sm text-(--color-text-main)">
+                      <td class="px-4 py-1">{{ criterion.variable }}</td>
+                      <td class="px-4 py-1">{{ vm.getQualitativeCriterionWeightDisplay(criterion) }}</td>
+                      <td class="px-4 py-1">{{ criterion.rating || 'N/A' }}</td>
+                      <td class="px-4 py-1">{{ criterion.valuation || '0.00' }}</td>
+                      <td class="px-4 py-1">
+                        <button
+                          type="button"
+                          aria-label="Editar criterio cualitativo"
+                          class="rounded p-1 text-amber-600 hover:bg-amber-50"
+                          (click)="vm.openCreditCriterionPopup('qualitative', $index, qBlock.key)"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4 12.5-12.5z" />
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="text-sm text-(--color-text-secondary)">
+              Peso total obtenido (%): <span class="font-semibold text-(--color-text-main)">{{ vm.getQualitativeWeightPercentForSource(qBlock.key) }}</span>
+              · Valoración: <span class="font-semibold text-(--color-text-main)">{{ vm.getQualitativeTotalForSource(qBlock.key).toFixed(2) }}</span>
+            </p>
+          </div>
+        }
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div class="space-y-1">
+            <label class="block text-base leading-6 text-(--color-text-main)">Peso total (%)</label>
+            <input formControlName="creditTotalWeight" title="Promedio de % obtenidos: (Solicitante + Referente 1 + Referente 2) ÷ 3" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-base leading-6 text-(--color-text-main)">Evaluación cualitativa</label>
+            <input formControlName="creditQualitativeResult" title="Promedio de valoraciones: (Solicitante + Referente 1 + Referente 2) ÷ 3" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" />
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label class="block text-base leading-6 text-(--color-text-main)">Apreciación del análisis (Cualitativa)</label>
+          <textarea formControlName="creditQualitativeObservation" title="Apreciación del análisis cualitativa"
+            placeholder="Información de interés de la evaluación cualitativa"
+            class="min-h-19 w-full rounded-lg border border-(--color-border-default) bg-white px-2 py-2 text-base leading-6 text-(--color-text-main) resize-y"></textarea>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="space-y-2">
+    <button
+      type="button"
+      class="flex w-full items-center justify-between rounded-lg border border-(--color-border-default) bg-(--color-bg-section) px-4 py-2 text-left text-2xl font-semibold text-(--color-text-main)"
+      (click)="vm.toggleCreditAccordion('quantitative')"
+      aria-expanded="{{ vm.isCreditQuantitativeAccordionOpen() }}"
+    >
+      <span>Evaluación cuantitativa</span>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5 transition-transform" [class.rotate-180]="vm.isCreditQuantitativeAccordionOpen()" aria-hidden="true">
+        <path d="M6 9l6 6 6-6"></path>
+      </svg>
+    </button>
+
+    @if (vm.isCreditQuantitativeAccordionOpen()) {
+      <div class="space-y-4">
+        <div class="overflow-x-auto rounded-lg border border-(--color-border-default) bg-white">
+          <table class="w-full min-w-150 table-auto">
+            <thead>
+              <tr class="h-10 bg-(--color-brand-default) text-left text-base text-(--color-text-nav)">
+                <th class="px-3 font-normal">Variable</th>
+                <th class="px-3 font-normal">Valor</th>
+                <th class="px-3 font-normal">Operatividad</th>
+                <th class="px-3 font-normal">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (criterion of vm.creditQuantitativeCriteria(); track criterion.variable) {
+                <tr class="text-sm text-(--color-text-main)">
+                  <td class="px-4 py-1">{{ criterion.variable }}</td>
+                  <td class="px-4 py-1">{{ criterion.valuation || '0.0' }}</td>
+                  <td class="px-4 py-1">{{ vm.getQuantitativeFlowOperationLabel(criterion.flowType) }}</td>
+                  <td class="px-4 py-1">
+                    <button
+                      type="button"
+                      aria-label="Editar criterio cuantitativo"
+                      class="rounded p-1 text-amber-600 hover:bg-amber-50"
+                      (click)="vm.openCreditCriterionPopup('quantitative', $index)"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4 12.5-12.5z" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div class="space-y-1">
+            <label class="block text-base leading-6 text-(--color-text-main)">Suma de ingresos</label>
+            <input [value]="vm.formatCurrency(vm.creditQuantitativeIncomeTotal())" readonly class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-2 text-base leading-6 text-(--color-text-main)" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-base leading-6 text-(--color-text-main)">Suma de egresos</label>
+            <input [value]="vm.formatCurrency(vm.creditQuantitativeEgressTotal())" readonly class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-2 text-base leading-6 text-(--color-text-main)" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-base leading-6 text-(--color-text-main)">Flujo Neto (Ingresos - Egresos)</label>
+          <input [value]="vm.formatCurrency(vm.creditQuantitativeNetTotal())" readonly class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-2 text-base leading-6 text-(--color-text-main)" />
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-base leading-6 text-(--color-text-main)">Apreciación del análisis (Cuantitativa)</label>
+          <textarea formControlName="creditQuantitativeObservation" title="Apreciación del análisis cuantitativa" placeholder="Información de interés de la evaluación cuantitativa" class="min-h-19 w-full rounded-lg border border-(--color-border-default) bg-white px-2 py-2 text-base leading-6 text-(--color-text-main) resize-y"></textarea>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (vm.isCreditCriterionPopupOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" (click)="vm.closeCreditCriterionPopup()">
+      @if (vm.editingCreditCriterionSection() === 'qualitative') {
+        <div class="w-full max-w-6xl overflow-hidden rounded-2xl border border-(--color-border-default) bg-(--bg-form)" (click)="$event.stopPropagation()">
+          <div class="bg-(--color-brand-default) px-4 py-1.5">
+            <h4 class="text-3xl font-normal text-(--color-text-nav)">Cuestionario</h4>
+          </div>
+
+          <div class="space-y-4 p-4" [formGroup]="vm.creditQuestionnairePopupForm">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="space-y-1">
+                <label class="block text-base leading-6 text-(--color-text-main)">Fecha de realización</label>
+                <input [value]="vm.getCreditQuestionnaireDate()" readonly class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base text-(--color-text-main)" />
+              </div>
+
+              <div class="space-y-1">
+                <label class="block text-base leading-6 text-(--color-text-main)">Variable</label>
+                <input [value]="vm.getEditingCreditCriterionVariable()" readonly class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base text-(--color-text-main)" />
+              </div>
+            </div>
+
+            @if (vm.creditQuestionnaireAnswersLoadError()) {
+              <p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                {{ vm.creditQuestionnaireAnswersLoadError() }}
+              </p>
+            }
+
+            <div class="max-h-[42vh] overflow-auto rounded-lg border border-(--color-border-default) bg-white">
+              <table class="w-full min-w-full table-fixed">
+                <thead>
+                  <tr class="h-10 bg-(--color-brand-default) text-left text-base text-(--color-text-nav)">
+                    <th class="w-12 px-3 font-normal">N°</th>
+                    <th class="w-[46%] px-3 font-normal">Pregunta</th>
+                    <th class="min-w-72 px-3 font-normal">Respuestas</th>
+                  </tr>
+                </thead>
+                <tbody formArrayName="responses">
+                  @if (vm.isLoadingQuestionnaireQuestions()) {
+                    <tr>
+                      <td colspan="3" class="px-3 py-6 text-center text-sm text-(--color-text-secondary)">
+                        <span class="inline-flex items-center gap-2">
+                          <svg class="h-4 w-4 animate-spin text-(--color-brand-default)" viewBox="0 0 24 24" fill="none">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                          </svg>
+                          Cargando preguntas...
+                        </span>
+                      </td>
+                    </tr>
+                  } @else if (vm.questionnaireQuestionsLoadError()) {
+                    <tr>
+                      <td colspan="3" class="px-3 py-4 text-center text-sm text-red-600">
+                        {{ vm.questionnaireQuestionsLoadError() }}
+                      </td>
+                    </tr>
+                  } @else if (vm.getCreditQuestionnaireQuestions().length === 0) {
+                    <tr>
+                      <td colspan="3" class="px-3 py-6 text-center text-sm text-(--color-text-secondary)">
+                        Seleccione un cuestionario para cargar las preguntas.
+                      </td>
+                    </tr>
+                  } @else {
+                    @for (question of vm.getCreditQuestionnaireQuestions(); track question.id) {
+                      <tr class="border-b border-(--color-border-muted) text-sm text-(--color-text-main)" [formGroupName]="$index">
+                        <td class="px-3 py-2 align-top">{{ question.number }}</td>
+                        <td class="px-3 py-2 align-top break-words">{{ question.text }}</td>
+                        <td class="min-w-72 px-3 py-2 align-top">
+                          <select
+                            formControlName="answerId"
+                            class="h-auto min-h-9 w-full min-w-64 max-w-full rounded-lg border border-(--color-border-default) bg-white px-2 py-1.5 text-base leading-snug text-(--color-text-main)"
+                          >
+                            <option [ngValue]="null">Seleccione</option>
+                            @for (answer of vm.getAnswersForQuestion(question.id); track answer.answerId) {
+                              <option [ngValue]="answer.answerId">{{ answer.letter }}</option>
+                            }
+                          </select>
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            @if (vm.creditQuestionnairePopupSubmitted() && !vm.canSubmitCreditQuestionnaire()) {
+              <p class="text-sm text-red-700">Completa todas las respuestas del cuestionario antes de registrar.</p>
+            }
+
+            <div class="flex items-center justify-end gap-3 pt-1">
+              <button
+                type="button"
+                class="min-w-34 rounded-lg border border-(--color-border-default) bg-(--color-bg-section) px-4 py-2 text-base font-semibold text-(--color-text-main)"
+                (click)="vm.closeCreditCriterionPopup()"
+              >
+                Anular
+              </button>
+              <button
+                type="button"
+                class="min-w-34 rounded-lg bg-(--color-secondary-brand) px-4 py-2 text-base font-semibold text-(--color-text-main)"
+                (click)="vm.saveCreditCriterionFromPopup()"
+              >
+                Registrar
+              </button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-(--color-border-default) bg-(--bg-form)" (click)="$event.stopPropagation()">
+          <div class="bg-(--color-brand-default) px-4 py-1.5">
+            <h4 class="text-lg font-semibold text-(--color-text-nav)">Evaluar ingresos semanales</h4>
+          </div>
+
+          <div class="space-y-4 p-4" [formGroup]="vm.creditValuePopupForm">
+            <div class="space-y-1">
+              <label class="block text-base leading-6 text-(--color-text-main)">Variable</label>
+              <input [value]="vm.getEditingCreditCriterionVariable()" readonly class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base text-(--color-text-main)" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-base leading-6 text-(--color-text-main)">Valor</label>
+              <input
+                formControlName="value"
+                type="number"
+                min="0"
+                step="0.01"
+                class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base text-(--color-text-main)"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-base leading-6 text-(--color-text-main)">Operación</label>
+              <select
+                formControlName="flowOperation"
+                class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base text-(--color-text-main)"
+              >
+                <option value="">Seleccionar</option>
+                <option value="Ingreso">Suma</option>
+                <option value="Egreso">Resta</option>
+              </select>
+            </div>
+
+            @if (vm.creditValuePopupSubmitted() && (vm.getCreditPopupValueControl().invalid || vm.getCreditPopupFlowOperationControl().invalid)) {
+              <p class="text-sm text-red-700">Ingresa un valor válido y selecciona la operación.</p>
+            }
+
+            <div class="flex items-center justify-end gap-3 pt-1">
+              <button
+                type="button"
+                class="min-w-64 rounded-lg bg-(--color-secondary-brand) px-4 py-2 text-base font-semibold text-(--color-text-main)"
+                (click)="vm.saveCreditCriterionFromPopup()"
+              >
+                Volver a la Evaluación
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

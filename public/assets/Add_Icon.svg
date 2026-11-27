@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="plus-circle">
+<rect width="32" height="32" rx="16" fill="var(--fill-0, #D29A21)"/>
+<g id="Vector">
+</g>
+<path id="Vector_2" d="M16 10.6667V21.3333" stroke="var(--stroke-0, #1E293B)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_3" d="M10.6667 16H21.3333" stroke="var(--stroke-0, #1E293B)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

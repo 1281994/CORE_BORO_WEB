@@ -1,0 +1,308 @@
+<app-loader [active]="isSubmitting() || isLoadingCustomers()"></app-loader>
+
+<section class="w-full px-2 sm:px-4">
+  <div class="mb-4 flex items-center justify-between">
+    <div class="flex-1 items-center gap-3">
+      <app-breadcrumbs [items]="[{ label: 'Inicio', href: '/home' }, { label: 'Solicitudes pendientes', href: '/home' }, { label: branch() ?? 'Sin sucursal', href: '/home' }]"></app-breadcrumbs>
+    </div>
+  </div>
+
+  @if (!selectedCustomer()) {
+    <div class="flex items-center gap-3 mb-4 sm:flex-row flex-col">
+      <div class="relative h-10 w-full max-w-123 rounded-lg border border-(--color-border-default) bg-(--bg-form)">
+        <button class="flex h-10 w-26 items-center justify-between bg-(--color-brand-default) px-2 text-base text-(--color-text-nav) rounded-s-md" type="button">
+          <span>Cédula</span>
+          <img src="/assets/dropdown_icon.svg" alt="" aria-hidden="true" class="h-6 w-6 rotate-90" />
+        </button>
+
+        <input
+          class="absolute left-26 top-0 h-10 w-[calc(100%-164px)] bg-transparent px-3 text-base text-(--color-text-secondary) placeholder:text-(--color-bg-action-over) focus:outline-none"
+          placeholder="Ej. 001-010288-0034J"
+          (input)="setSearch($any($event.target).value)"
+        />
+
+        <button class="absolute right-0 top-0 flex h-10 w-15 items-center justify-center bg-(--color-brand-default) rounded-e-md" aria-label="Buscar" type="button">
+          <img src="/assets/Search_icon.svg" alt="Buscar" class="h-8 w-8" />
+        </button>
+      </div>
+
+      <div class="ml-auto text-sm text-(--color-text-secondary)">{{ rangeStart() }}-{{ rangeEnd() }}/{{ filteredCustomers().length }}</div>
+    </div>
+
+    <div class="mt-5">
+      <div class="overflow-y-auto max-h-[calc(100vh-250px)] rounded-2xl border border-(--color-border-muted)">
+        <table class="w-full min-w-180 table-auto text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class="sticky top-0 bg-(--color-brand-default) text-white px-6 py-3 text-sm font-semibold">Cédula</th>
+              <th class="sticky top-0 bg-(--color-brand-default) text-white px-6 py-3 text-sm font-semibold">Imagen</th>
+              <th class="sticky top-0 bg-(--color-brand-default) text-white px-6 py-3 text-sm font-semibold">Nombre</th>
+              <th class="sticky top-0 bg-(--color-brand-default) text-white px-6 py-3 text-sm font-semibold">Apellidos</th>
+              <th class="sticky top-0 bg-(--color-brand-default) text-white px-6 py-3 text-sm font-semibold">Barrio</th>
+              <th class="sticky top-0 bg-(--color-brand-default) text-white px-6 py-3 text-sm font-semibold w-48 min-w-48">Acción</th>
+            </tr>
+          </thead>
+          <tbody class="odd:bg-white even:bg-(--color-bg-row-alt) hover:bg-(--bg-form)">
+
+            @if (customersLoadError()) {
+              <tr>
+                <td colspan="6" class="py-6 text-center">
+                  <p class="text-sm text-red-700">{{ customersLoadError() }}</p>
+                  <button
+                    type="button"
+                    class="mt-3 rounded-lg bg-(--color-brand-default) px-4 py-2 text-sm font-medium text-(--color-text-nav) disabled:opacity-60"
+                    (click)="refreshCustomers()"
+                    [disabled]="isLoadingCustomers()"
+                  >
+                    Reintentar
+                  </button>
+                </td>
+              </tr>
+            }
+
+            @for (customer of pageCustomers(); track customer.customerId) {
+              <tr class="border-2 border-transparent hover:border-(--color-border-muted)">
+                <td class="py-3 px-6">{{ customer.identCardnumber || '-' }}</td>
+                <td class="py-3 px-6">
+                  <button type="button" class="rounded-md" (click)="openImagePreview(customer.urlFrontCardnumber)">
+                    <img
+                      [src]="customer.urlFrontCardnumber || '/assets/IdentityCard.png'"
+                      alt="Imagen frontal de cédula"
+                      class="h-12 w-20 rounded-md border border-(--color-border-muted) object-cover"
+                    />
+                  </button>
+                </td>
+                <td class="py-3 px-6">{{ (customer.names || '-').toUpperCase() }}</td>
+                <td class="py-3 px-6">{{ (customer.surnames || '-').toUpperCase() }}</td>
+                <td class="py-3 px-6">{{ customer.neighborhood || '-' }}</td>
+                <td class="py-3 px-6 w-48 min-w-56">
+                  @if (customer.isAlreadyRegistered) {
+                      <span class="inline-flex w-full items-center justify-center gap-2 rounded bg-green-700/10 px-3 py-1.5 text-sm font-medium text-green-700">
+                        <img src="/assets/check_icon.svg" alt="Completado" class="h-8 w-8" />
+                        Ya registrado
+                    </span>
+                  } @else {
+                    <button
+                      type="button"
+                      class="inline-flex w-full items-center justify-center rounded-lg px-3 py-1.5 text-sm font-medium text-(--color-text-nav)"
+                      (click)="openCompletionForm(customer)"
+                      aria-label="Rellenar"
+                    >
+                      <img src="/assets/edit-2.svg" alt="" aria-hidden="true" class="h-5 w-5" />
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+
+            @if (!isLoadingCustomers() && !customersLoadError() && filteredCustomers().length === 0) {
+              <tr>
+                <td colspan="6" class="py-6 text-center text-sm text-(--color-text-muted)">No hay clientes para mostrar.</td>
+              </tr>
+              <tr>
+                <td colspan="6" class="py-6 text-center">
+                  <button
+                    type="button"
+                    class="mt-3 rounded-lg bg-(--color-brand-default) px-4 py-2 text-sm font-medium text-(--color-text-nav) disabled:opacity-60"
+                    (click)="refreshCustomers()"
+                    [disabled]="isLoadingCustomers()"
+                  >
+                    Refrescar
+                  </button>
+                </td>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button (click)="setPage(page() - 1)" class="rounded bg-(--color-bg-section) px-3 py-1" type="button">Anterior</button>
+          <div class="text-sm text-(--color-text-secondary)">Página {{ page() }} de {{ totalPages() }}</div>
+          <button (click)="setPage(page() + 1)" class="rounded bg-(--color-bg-section) px-3 py-1" type="button">Siguiente</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-sm text-(--color-text-secondary)">Filas por página</label>
+          <select (change)="setPageSize($any($event.target).value)" class="h-8 rounded border px-2">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    @if (isImagePreviewOpen()) {
+      <div
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4 transition-opacity duration-200 ease-out"
+        [class.opacity-100]="isImagePreviewVisible()"
+        [class.opacity-0]="!isImagePreviewVisible()"
+        (click)="closeImagePreview()"
+      >
+        <div
+          class="w-full max-w-3xl rounded-xl border border-(--color-border-muted) bg-white p-4 transition-all duration-200 ease-out"
+          [class.opacity-100]="isImagePreviewVisible()"
+          [class.opacity-0]="!isImagePreviewVisible()"
+          [class.translate-y-0]="isImagePreviewVisible()"
+          [class.translate-y-2]="!isImagePreviewVisible()"
+          [class.scale-100]="isImagePreviewVisible()"
+          [class.scale-95]="!isImagePreviewVisible()"
+          (transitionend)="onImagePreviewTransitionEnd($event)"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-(--color-brand-default)">Vista previa de cédula</h3>
+            <button type="button" class="rounded-lg bg-(--color-bg-section) px-3 py-1 text-sm text-(--color-text-secondary)" (click)="closeImagePreview()">
+              Cerrar
+            </button>
+          </div>
+          <img [src]="imagePreviewUrl()" alt="Imagen frontal de cédula en tamaño ampliado" class="max-h-[70vh] w-full rounded-lg object-contain" />
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <p class="text-sm text-(--color-text-secondary)">
+          Cliente: {{ selectedCustomer()?.names }} {{ selectedCustomer()?.surnames }} · {{ selectedCustomer()?.identCardnumber }}
+        </p>
+        <button type="button" class="rounded-lg bg-(--color-bg-section) px-3 py-2 text-sm text-(--color-text-secondary)" (click)="closeCompletionForm()">Volver</button>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" aria-label="Pasos del formulario">
+        @for (step of stepIds; track step) {
+          <div
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base leading-none"
+            [style.background-color]="step <= currentStep() ? 'var(--color-secondary-brand)' : 'var(--color-brand-default)'"
+            [style.color]="step <= currentStep() ? 'var(--color-text-main)' : 'var(--color-text-nav)'"
+            [style.font-weight]="step <= currentStep() ? '600' : '500'"
+          >
+            {{ step }}
+          </div>
+          @if (step < totalSteps) {
+            <div
+              class="h-2 w-6 shrink-0 rounded-full"
+              [style.background-color]="step < currentStep() ? 'var(--color-secondary-brand)' : 'var(--color-brand-default)'"
+            ></div>
+          }
+        }
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-(--color-border-default) bg-(--bg-form) shadow-[0_10px_15px_3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)]">
+        <div class="border-b border-(--color-border-muted) bg-(--color-bg-section) p-2.5">
+          <h2 class="m-0 text-xl font-semibold leading-[1.2] text-(--color-text-main)">{{ getCurrentStepTitle() }}</h2>
+          <p class="mt-1 text-sm leading-[1.4] text-(--color-text-main)">{{ getCurrentStepSubtitle() }}</p>
+        </div>
+
+        <form [formGroup]="customerForm" class="space-y-6 p-4 ps-15 pe-15">
+        @if (currentStep() === 1) {
+          <app-pending-requests-step-one [vm]="self"></app-pending-requests-step-one>
+        }
+
+        <!-- Paso «Referencias comerciales» (pending-requests-step-two) omitido; flujo de 6 pasos; el componente sigue en src sin usar aquí. -->
+
+        @if (currentStep() === 2) {
+          <app-pending-requests-step-three [vm]="self"></app-pending-requests-step-three>
+        }
+
+        @if (currentStep() === 3) {
+          <app-pending-requests-step-four [vm]="self"></app-pending-requests-step-four>
+        }
+
+        @if (currentStep() === 4) {
+          <app-pending-requests-step-five [vm]="self"></app-pending-requests-step-five>
+        }
+
+        @if (currentStep() === 5) {
+          <app-pending-requests-step-six [vm]="self"></app-pending-requests-step-six>
+        }
+
+        @if (currentStep() === 6) {
+          <app-pending-requests-step-seven [vm]="self"></app-pending-requests-step-seven>
+        }
+
+        @if (stepErrorMessage()) {
+          <p class="text-sm text-red-700">{{ stepErrorMessage() }}</p>
+        }
+
+        @if (submitErrorMessage()) {
+          <p class="whitespace-pre-wrap text-sm text-red-700">{{ submitErrorMessage() }}</p>
+        }
+
+        @if (submitSuccessMessage()) {
+          <p class="text-sm text-green-700">{{ submitSuccessMessage() }}</p>
+        }
+
+        <div class="mt-4 flex w-full flex-nowrap items-center justify-end gap-4">
+          <button
+            type="button"
+            class="min-w-34 rounded-lg border border-(--color-border-default) bg-(--color-bg-section) px-4 py-2 text-base font-semibold text-(--color-text-main) disabled:opacity-60"
+            (click)="previousStep()"
+            [disabled]="currentStep() === 1"
+          >
+            Regresar
+          </button>
+
+          @if (currentStep() < totalSteps) {
+            <button
+              type="button"
+              class="min-w-33 rounded-lg bg-(--color-secondary-brand) px-4 py-2 text-lg font-semibold text-(--color-text-main) disabled:opacity-60"
+              (click)="nextStep()"
+              [disabled]="!canContinue()"
+            >
+              Continuar
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="min-w-33 rounded-lg bg-(--color-brand-default) px-4 py-2 text-lg font-semibold text-(--color-text-nav) disabled:opacity-60"
+              (click)="openSubmitConfirmation()"
+              [disabled]="isSubmitting()"
+            >
+              {{ isSubmitting() ? 'Guardando...' : 'Guardar información' }}
+            </button>
+          }
+        </div>
+
+        @if (isSubmitConfirmationOpen()) {
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" (click)="closeSubmitConfirmation()">
+            <div class="w-full max-w-md rounded-xl border border-(--color-border-muted) bg-white p-5 shadow-lg" (click)="$event.stopPropagation()">
+              <h3 class="text-lg font-semibold text-(--color-brand-default)">Confirmar guardado</h3>
+              <p class="mt-2 text-sm text-(--color-text-secondary)">¿Deseas guardar la información del cliente?</p>
+              <div class="mt-5 flex justify-end gap-3">
+                <button type="button" class="rounded-lg bg-(--color-bg-section) px-4 py-2 text-sm text-(--color-text-secondary)" (click)="closeSubmitConfirmation()">
+                  Cancelar
+                </button>
+                <button type="button" class="rounded-lg bg-(--color-brand-default) px-4 py-2 text-sm font-semibold text-(--color-text-nav)" (click)="confirmSubmitForm()">
+                  Confirmar
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (isSubmitSuccessDialogOpen()) {
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="alertdialog" aria-modal="true" aria-labelledby="submit-success-title" aria-describedby="submit-success-message">
+            <div class="w-full max-w-md rounded-xl border border-(--color-border-muted) bg-white p-5 shadow-lg">
+              <h3 id="submit-success-title" class="text-lg font-semibold text-(--color-brand-default)">Cliente guardado</h3>
+              <p id="submit-success-message" class="mt-2 text-sm text-(--color-text-secondary)">
+                {{ submitSuccessMessage() || 'Cliente creado correctamente.' }}
+              </p>
+              <div class="mt-5 flex justify-end">
+                <button
+                  type="button"
+                  class="rounded-lg bg-(--color-brand-default) px-4 py-2 text-sm font-semibold text-(--color-text-nav)"
+                  (click)="confirmSubmitSuccessDialog()"
+                >
+                  OK
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+        </form>
+      </div>
+    </div>
+  }
+</section>

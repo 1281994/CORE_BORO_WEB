@@ -1,0 +1,248 @@
+<div class="grid grid-cols-1 gap-4 lg:justify-between lg:gap-y-4" [formGroup]="vm.customerForm">
+  <div class="space-y-3.5">
+    <div class="space-y-1 h-20">
+      <label class="block mt-3.25 text-base leading-6 font-medium text-(--color-text-main)">Sucursal</label>
+      <select formControlName="areaName" title="Sucursal" class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)">
+        <option value="">Seleccionar sucursal</option>
+        @for (branchName of vm.branchOptions(); track branchName) {
+          <option [value]="branchName">{{ branchName }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="space-y-1 h-20">
+      <label class="block mt-8 text-base leading-6 font-medium text-(--color-text-main)">Nombre</label>
+      <input formControlName="name" title="Nombre" placeholder="Nombre" class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)" />
+    </div>
+
+    <div class="space-y-1 h-20">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Apellidos</label>
+      <input formControlName="surname" title="Apellidos" placeholder="Apellidos" class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)" />
+    </div>
+
+    <div class="space-y-1 h-20">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Fecha de nacimiento</label>
+      <input
+        type="date"
+        formControlName="birthDate"
+        title="Fecha de nacimiento"
+        class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)"
+      />
+    </div>
+
+    <div class="mt-2 w-full max-w-96 rounded-xl border border-(--color-border-default) bg-(--color-bg-section) p-3 space-y-3">
+      <h3 class="text-lg font-semibold text-(--color-brand-default)">Beneficiario</h3>
+
+      <label class="flex items-center gap-2 text-sm text-(--color-text-main)">
+        <input type="checkbox" formControlName="beneficiaryOwnAction" class="h-4 w-4" />
+        El beneficiario es el solicitante (acción propia)
+      </label>
+
+      <div class="grid grid-cols-1 gap-3">
+        <div class="space-y-1">
+          <label class="block text-base leading-6 font-medium text-(--color-text-main)">Nombre del beneficiario</label>
+          <input
+            formControlName="beneficiaryName"
+            title="Nombre del beneficiario"
+            placeholder="Nombre del beneficiario"
+            class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-base leading-6 font-medium text-(--color-text-main)">Apellido del beneficiario</label>
+          <input
+            formControlName="beneficiaryLastName"
+            title="Apellido del beneficiario"
+            placeholder="Apellido del beneficiario"
+            class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-base leading-6 font-medium text-(--color-text-main)">Parentesco con el solicitante</label>
+          <select
+            formControlName="beneficiaryKinshipId"
+            title="Parentesco del beneficiario"
+            class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)"
+          >
+            <option [ngValue]="null">Seleccionar parentesco</option>
+            @for (opt of vm.kinshipCatalogOptions(); track opt.id) {
+              <option [ngValue]="opt.id">{{ opt.label }}</option>
+            }
+          </select>
+          @if (vm.kinshipsLoadError(); as kinshipErr) {
+            @if (kinshipErr) {
+              <p class="text-xs text-amber-800">{{ kinshipErr }}</p>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-1 h-20">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Estado civil</label>
+      <select
+        formControlName="maritalStatusId"
+        title="Estado civil"
+        class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)"
+      >
+        <option [ngValue]="null">Seleccionar</option>
+        @for (opt of vm.maritalStatusCatalog(); track opt.maritalStatusId) {
+          <option [ngValue]="opt.maritalStatusId">{{ opt.description }}</option>
+        }
+      </select>
+      @if (vm.maritalStatusesLoadError(); as msErr) {
+        @if (msErr) {
+          <p class="text-xs text-amber-800">{{ msErr }}</p>
+        }
+      }
+    </div>
+
+    <div class="space-y-1 h-20">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Profesión/Oficio</label>
+      <select formControlName="profession" title="Profesión/Oficio" class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)">
+        <option value="">Seleccionar</option>
+        @for (profession of vm.professionOptions; track profession) {
+          <option [value]="profession">{{ profession }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="space-y-1 h-20">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Nacionalidad</label>
+      <select formControlName="nationality" title="Nacionalidad" class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)">
+        <option value="">Seleccionar</option>
+        @for (nationality of vm.nationalityOptions; track nationality) {
+          <option [value]="nationality">{{ nationality }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="space-y-1 h-20">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Teléfono</label>
+      <div formArrayName="phoneNumbers" class="space-y-2">
+        @for (phoneControl of vm.phoneNumbersArray.controls; track $index) {
+          <div class="space-y-1">
+            <div class="flex gap-2">
+              <input [formControl]="phoneControl" title="Número de teléfono" placeholder="Número de teléfono" class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)" (input)="vm.onPhoneInput(phoneControl, $event)" />
+            </div>
+            @if (vm.getPhoneValidationMessage(phoneControl, 'Número de teléfono'); as phoneError) {
+              @if (phoneError) {
+                <p class="text-xs text-red-700">{{ phoneError }}</p>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="space-y-1 min-h-20">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Correo electrónico</label>
+      <input
+        type="email"
+        formControlName="email"
+        title="Correo electrónico"
+        placeholder="ejemplo@gmail.com"
+        autocomplete="email"
+        maxlength="128"
+        class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)"
+        (blur)="vm.trimCustomerEmail()"
+      />
+      @if (vm.getEmailValidationMessage(vm.customerForm.controls.email); as emailError) {
+        @if (emailError) {
+          <p class="text-xs text-red-700">{{ emailError }}</p>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="space-y-3.5 pt-1">
+    <div class="my-10 w-full max-w-160">
+      <div class="flex items-start justify-between gap-4">
+        <h2 class="text-base leading-6 font-medium text-(--color-text-main)">{{ vm.getIdentityCardCarouselTitle() }}</h2>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            class="h-12 w-12 rounded-xl border border-(--color-border-default) bg-white text-(--color-text-main) disabled:opacity-40"
+            (click)="vm.prevIdentityCardImage()"
+            aria-label="Anterior"
+          >
+            &lt;
+          </button>
+
+          <button
+            type="button"
+            class="h-12 w-12 rounded-xl border border-(--color-border-default) bg-white text-(--color-text-main)"
+            (click)="vm.nextIdentityCardImage()"
+            aria-label="Siguiente"
+          >
+            &gt;
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 h-65 w-full overflow-hidden rounded-2xl border border-(--color-border-default) bg-white">
+        <img
+          [src]="vm.getIdentityCardCarouselSrc()"
+          alt="Imagen de cédula"
+          class="h-full w-full object-contain bg-black/5"
+        />
+      </div>
+    </div>
+
+    <div class="space-y-1 h-20 mt-6.5">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Número de identidad</label>
+      <input formControlName="identityCard" title="Número de identidad" readonly class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-3 text-base leading-6 text-(--color-text-main)" />
+      @if (vm.getIdentityCardValidationMessage(vm.customerForm.controls.identityCard, 'Cédula'); as identityCardError) {
+        @if (identityCardError) {
+          <p class="text-xs text-red-700">{{ identityCardError }}</p>
+        }
+      }
+    </div>
+
+    <div class="space-y-1 mt-2 h-20">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Tipo de documento</label>
+      <select formControlName="documentType" title="Tipo de documento" class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)">
+        <option value="">Seleccionar</option>
+        @for (documentType of vm.DocumentTypeOptions; track documentType) {
+          <option [value]="documentType">{{ documentType }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="space-y-1 mt-2 h-20 lg:mt-26">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Tipo de persona</label>
+      <select formControlName="personType" title="Tipo de persona" class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)">
+        <option value="">Seleccionar</option>
+        @for (personType of vm.personTypeOptions; track personType) {
+          <option [value]="personType">{{ personType }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="space-y-1 h-20 pt-1">
+      <label class="block text-base leading-6 font-medium text-(--color-text-main)">Zona</label>
+      <select
+        formControlName="zoneMunicipality"
+        title="Zona"
+        class="h-10 w-full max-w-96 rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main)"
+        (change)="vm.onZoneMunicipalityChange($any($event.target).value)"
+      >
+        <option value="">Seleccionar</option>
+        @for (areaName of vm.zoneAreaOptions(); track areaName) {
+          <option [value]="areaName">{{ areaName }}</option>
+        }
+        @if (vm.areasLoadError()) {
+          <option value="" disabled>{{ vm.areasLoadError() }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="space-y-1 lg:col-span-2 h-29">
+    <label class="block mt-2 text-base leading-6 font-medium text-(--color-text-main)">Dirección domiciliar</label>
+    <textarea formControlName="address" title="Dirección domiciliar" placeholder="Dirección domiciliar" class="min-h-19 w-full rounded-lg border border-(--color-border-default) bg-white px-3 py-2 text-base leading-6 text-(--color-text-main) resize-y"></textarea>
+  </div>
+</div>

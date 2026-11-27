@@ -1,0 +1,271 @@
+<div class="space-y-4" [formGroup]="vm.customerForm">
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div class="space-y-1">
+      <label class="block text-base leading-6 text-(--color-text-main)">Número de evaluación</label>
+      <input formControlName="evaluationNumber" readonly title="Número de evaluación" placeholder="Auto Generado" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" />
+    </div>
+
+    <div class="space-y-1">
+      <label class="block text-base leading-6 text-(--color-text-main)">Fecha</label>
+      <mat-form-field class="w-full size-16">
+        <input
+          matInput
+          formControlName="evaluationDate"
+          [matDatepicker]="evaluationDatePicker"
+          placeholder="Seleccionar fecha"
+        />
+        <mat-datepicker-toggle class="size-10" matIconSuffix [for]="evaluationDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #evaluationDatePicker></mat-datepicker>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <h3 class="text-3xl font-semibold leading-[1.2] text-(--color-text-main)">Detalle de bienes</h3>
+    <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-(--color-secondary-brand)" (click)="vm.openAssetPopup()" aria-label="Agregar bien">
+      <img ngSrc="/assets/Add_Icon.svg" alt="" aria-hidden="true" class="h-8 w-8" width="32" height="32" />
+    </button>
+  </div>
+
+  <div class="overflow-x-auto rounded-lg border border-(--color-border-default)">
+    <table class="w-full min-w-425 table-auto">
+      <thead>
+        <tr class="h-10 bg-(--color-brand-default) text-left text-base text-(--color-text-nav)">
+          <th class="px-3 font-normal">Código</th>
+          <th class="px-3 font-normal">Artículo</th>
+          <th class="px-3 font-normal">Marca</th>
+          <th class="px-3 font-normal">Modelo</th>
+          <th class="px-3 font-normal">Color</th>
+          <th class="px-3 font-normal">N. de serie</th>
+          <th class="px-3 font-normal">Precio de compra</th>
+          <th class="px-3 font-normal">Condición</th>
+          <th class="px-3 font-normal">Val. estimado</th>
+          <th class="px-3 font-normal">Disponibilidad</th>
+          <th class="px-3 font-normal">Monto adeudado</th>
+          <th class="px-3 font-normal">Valor neto comercial</th>
+          <th class="px-3 font-normal">Evidencias</th>
+          <th class="px-3 font-normal">Observación</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (assetGroup of vm.assetsArray.controls; track $index) {
+          <tr class="border-b border-(--color-border-muted) align-top text-sm text-(--color-text-main)">
+            <td class="p-2">{{ assetGroup.get('assetCode')?.value || '-' }}</td>
+            <td class="p-2">{{ assetGroup.get('item')?.value || '-' }}</td>
+            <td class="p-2">{{ vm.getAssetBrandName(assetGroup.get('brand')?.value) }}</td>
+            <td class="p-2">{{ assetGroup.get('model')?.value || '-' }}</td>
+            <td class="p-2">{{ assetGroup.get('color')?.value || '-' }}</td>
+            <td class="p-2">{{ assetGroup.get('serialNumber')?.value || '-' }}</td>
+            <td class="p-2">{{ vm.formatCurrency(assetGroup.get('commercialValue')?.value) }}</td>
+            <td class="p-2">{{ assetGroup.get('itemConditions')?.value || '-' }}</td>
+            <td class="p-2">{{ vm.formatCurrency(assetGroup.get('estimatedValue')?.value) }}</td>
+            <td class="p-2">{{ assetGroup.get('disposition')?.value || '-' }}</td>
+            <td class="p-2">{{ vm.formatCurrency(assetGroup.get('owedAmount')?.value) }}</td>
+            <td class="p-2">{{ vm.formatCurrency(assetGroup.get('netCommercialValue')?.value) }}</td>
+            <td class="p-2">{{ assetGroup.get('itemEvidencePdf')?.value?.name || '-' }}</td>
+            <td class="p-2">{{ assetGroup.get('observation')?.value || '-' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="space-y-1">
+    <label class="block text-base leading-6 text-(--color-text-main)">Observación</label>
+    <textarea formControlName="patrimonyObservation" title="Observación" placeholder="Información de interés que debe tomarse en cuenta" class="min-h-19 w-full rounded-lg border border-(--color-border-default) bg-white px-2 py-2 text-base leading-6 text-(--color-text-main) resize-y"></textarea>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div class="space-y-1">
+      <label class="block text-base leading-6 text-(--color-text-main)">Valor Activos</label>
+      <div class="relative">
+        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-(--color-text-secondary)">C$</span>
+        <input formControlName="totalAssetValue" title="Valor Activos" readonly placeholder="00000" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) pl-9 pr-2 text-base leading-6 text-(--color-text-main)" />
+      </div>
+    </div>
+    <div class="space-y-1">
+      <label class="block text-base leading-6 text-(--color-text-main)">Valor Pasivos</label>
+      <div class="relative">
+        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-(--color-text-secondary)">C$</span>
+        <input formControlName="totalLiabilityValue" title="Valor Pasivos" readonly placeholder="00000" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) pl-9 pr-2 text-base leading-6 text-(--color-text-main)" />
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (vm.isAssetPopupOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center-safe bg-black/40 px-4" (click)="vm.closeAssetPopup()">
+    <div class="max-h-[85vh] w-full max-w-[75vw] overflow-y-auto rounded-2xl border border-(--color-border-default) bg-(--bg-form)" (click)="$event.stopPropagation()">
+      <div class="bg-(--color-brand-default) px-4 py-2">
+        <h4 class="text-xl font-semibold text-(--color-text-nav)">Registrar Artículo</h4>
+      </div>
+
+      <div class="space-y-4 p-4" [formGroup]="vm.assetPopupForm">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="space-y-1 md:col-span-1">
+            <label class="block text-base text-(--color-text-main)">Código</label>
+            <input formControlName="assetCode" readonly class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-3 text-base" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="space-y-1 md:col-span-1">
+            <label class="block text-base text-(--color-text-main)">Artículo/Bien</label>
+            <select formControlName="item" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base text-(--color-text-main)">
+              <option value="">Seleccionar</option>
+              @for (assetItem of vm.assetItemOptions(); track assetItem.id) {
+                <option [value]="assetItem.name">{{ assetItem.name }}</option>
+              }
+              @if (vm.assetItemOptionsLoadError()) {
+                <option value="" disabled>{{ vm.assetItemOptionsLoadError() }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="space-y-1">
+            <label class="block text-base text-(--color-text-main)">Marca</label>
+            <select formControlName="brand" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base">
+              <option value="">Seleccionar</option>
+              @for (brandOption of vm.assetBrands(); track brandOption.id) {
+                <option [value]="brandOption.id">{{ brandOption.name }}</option>
+              }
+              @if (vm.assetBrandsLoadError()) {
+                <option value="" disabled>{{ vm.assetBrandsLoadError() }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-base text-(--color-text-main)">Modelo</label>
+            <input formControlName="model" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base" placeholder="Seleccionar" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="space-y-1">
+            <label class="block text-base text-(--color-text-main)">Color</label>
+            <select formControlName="color" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base">
+              <option value="">Seleccionar</option>
+              @for (color of vm.assetColorOptions; track color) {
+                <option [value]="color">{{ color }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-base text-(--color-text-main)">Número de serie</label>
+            <input formControlName="serialNumber" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base" placeholder="Example text entry" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="space-y-1">
+            <label class="block text-base text-(--color-text-main)">Precio de compra</label>
+            <input
+              formControlName="commercialValue"
+              type="number"
+              min="0"
+              step="0.01"
+              class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base"
+              placeholder="¿Cuánto costo el artículo?"
+              (keydown)="vm.preventNegativeNumberInput($event)"
+              (input)="vm.onNonNegativeNumberInput('commercialValue'); vm.updateAssetPopupAmounts()"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-base text-(--color-text-main)">Condiciones del artículo</label>
+            <div class="flex flex-wrap gap-5">
+              @for (condition of vm.itemConditionOptions; track condition) {
+                <label class="inline-flex items-center gap-2 text-base text-(--color-text-main)">
+                  <input type="radio" formControlName="itemConditions" [value]="condition" class="h-5 w-5 accent-(--color-secondary-brand)" (change)="vm.updateAssetPopupAmounts()" />
+                  {{ condition }}
+                </label>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="space-y-1">
+            <label class="block text-base text-(--color-text-main)">Valor estimado</label>
+            <input formControlName="estimatedValue" type="number" min="0" step="0.01" readonly class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-3 text-base" placeholder="¿Precio según condiciones?" />
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-base text-(--color-text-main)">Disponibilidad</label>
+            <div class="flex flex-wrap gap-6">
+              <label class="inline-flex items-center gap-2 text-base text-(--color-text-main)">
+                <input type="radio" formControlName="isAvailable" [value]="false" class="h-5 w-5 accent-(--color-secondary-brand)" (change)="vm.onAssetAvailabilityChange()" />
+                Parcial
+              </label>
+              <label class="inline-flex items-center gap-2 text-base text-(--color-text-main)">
+                <input type="radio" formControlName="isAvailable" [value]="true" class="h-5 w-5 accent-(--color-secondary-brand)" (change)="vm.onAssetAvailabilityChange()" />
+                Total
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="space-y-1">
+            <label class="block text-base text-(--color-text-main)">Monto adeudado</label>
+            <input
+              formControlName="owedAmount"
+              type="number"
+              min="0"
+              step="0.01"
+              class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base"
+              placeholder="¿Cuánto se debe aun por el artículo?"
+              (keydown)="vm.preventNegativeNumberInput($event)"
+              (input)="vm.onNonNegativeNumberInput('owedAmount'); vm.updateAssetPopupAmounts()"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-base text-(--color-text-main)">Valor neto comercial</label>
+            <input formControlName="netCommercialValue" type="number" step="0.01" readonly class="h-10 w-full rounded-lg border border-(--color-border-default) bg-(--color-bg-form-disabled,#f8fafc) px-3 text-base" placeholder="precio actual del artículo en el mercado" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-base text-(--color-text-main)">Documento de evidencias (PLA) PDF</label>
+          <input
+            #assetEvidenceInput
+            type="file"
+            accept="application/pdf,.pdf"
+            class="hidden"
+            (change)="vm.onAssetEvidenceSelected($event)"
+          />
+          <button
+            type="button"
+            class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-left text-base text-(--color-text-secondary)"
+            (click)="assetEvidenceInput.click()"
+          >
+            {{ vm.getSelectedAssetEvidenceFileName() || 'Seleccionar archivo PDF' }}
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-base text-(--color-text-main)">Observación</label>
+          <textarea formControlName="observation" class="min-h-19 w-full rounded-lg border border-(--color-border-default) bg-white px-3 py-2 text-base resize-y" placeholder="Información adicional"></textarea>
+        </div>
+
+        @if (vm.assetPopupSubmitted() && !vm.assetPopupForm.valid) {
+          <p class="text-sm text-red-700">Completa los campos requeridos para agregar el artículo.</p>
+        }
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" class="min-w-39 rounded-lg border border-(--color-border-default) bg-(--color-bg-section) px-4 py-2 text-base font-semibold text-(--color-text-main)" (click)="vm.closeAssetPopup()">
+            Ahora no
+          </button>
+          <button type="button" class="min-w-39 rounded-lg bg-(--color-secondary-brand) px-4 py-2 text-base font-semibold text-(--color-text-main)" (click)="vm.confirmAddAssetFromPopup()">
+            Agregar artículo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,351 @@
+<section class="flex w-full flex-1 flex-col min-h-0 px-4" (click)="closeActionsMenu()">
+
+  <!-- Breadcrumb header -->
+  <div class="mb-4">
+    <app-breadcrumbs [items]="breadcrumbItems()"></app-breadcrumbs>
+  </div>
+
+  @if (showCreditForm() && selectedCustomerForRequest()) {
+    <div class="flex flex-col w-full flex-1 min-h-0 px-4">
+      <div class="mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button
+            (click)="closeCreditForm()"
+            class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Volver al listado
+          </button>
+
+          <div>
+            <h2 class="text-xl font-semibold text-slate-800">Nueva Solicitud de Crédito</h2>
+            <p class="text-sm text-slate-500">
+              Cliente: {{ selectedCustomerForRequest()?.fullName }} |
+              Cédula: {{ formatIdentityCard(selectedCustomerForRequest()?.identityCard ?? '') }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto rounded-2xl border border-slate-200 bg-white">
+        <div class="p-6">
+          <app-credit-request-form
+            [customerId]="selectedCustomerForRequest()?.customerId ?? 0"
+            [customerName]="selectedCustomerForRequest()?.fullName ?? ''"
+            [qualitativeEvaluations]="selectedCustomerForRequest()?.qualitativeEvaluations ?? []"
+            [quantitativeEvaluation]="selectedCustomerForRequest()?.quantitativeEvaluations?.[0] ?? null"
+            [assets]="selectedCustomerForRequest()?.assets ?? []"
+            [editMode]="false"
+            (cancel)="closeCreditForm()"
+            (save)="onCreditSaved()"
+            (stepChange)="handleCreditRequestStepChange($event)">
+          </app-credit-request-form>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="flex w-full flex-1 flex-col min-h-0 px-4">
+
+      <!-- Top actions -->
+      <div class="mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button (click)="openCustomerSelector()" class="btn-primary flex items-center gap-2">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Nueva Solicitud
+          </button>
+
+          <div class="text-sm text-slate-500">
+            {{ rangeStart() }}-{{ rangeEnd() }}/{{ totalItems() }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="mb-4 rounded-2xl border bg-white p-4 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
+          <select [(ngModel)]="filters.status" class="input">
+            <option value="">Todos</option>
+            <option value="PREAPROBADO">Preaprobado</option>
+            <option value="EN VALIDACION">En Validación</option>
+            <option value="APROBADO">Aprobado</option>
+            <option value="RECHAZADO">Rechazado</option>
+          </select>
+
+          <input type="date" [(ngModel)]="filters.startDate" class="input"/>
+          <input type="date" [(ngModel)]="filters.endDate" class="input"/>
+        </div>
+
+        <div class="mt-3 flex justify-end gap-2">
+          <button class="btn-secondary" (click)="resetFilters()">Limpiar</button>
+          <button class="btn-primary" (click)="applyFilters()">Filtrar</button>
+        </div>
+      </div>
+
+      <!-- Loader -->
+      <app-loader [active]="isLoading()"></app-loader>
+
+      <!-- Tabla -->
+      <div class="flex-1 overflow-y-auto rounded-2xl border bg-white">
+        <table class="w-full text-sm">
+          <thead>
+          <tr class="text-left">
+            <th class="th">Caso</th>
+            <th class="th">Cliente</th>
+            <th class="th">Oficial</th>
+            <th class="th">Fecha</th>
+            <th class="th">Solicitado</th>
+            <th class="th">Aprobado</th>
+            <th class="th">Estado</th>
+            <th class="th text-center">Acciones</th>
+          </tr>
+          </thead>
+
+          <tbody>
+            @for (item of items(); track item.creditRequestId) {
+              <tr class="tr">
+                <td class="td font-medium">{{ item.caseCode }}</td>
+                <td class="td">{{ item.customerName }}</td>
+                <td class="td">{{ item.employeeName }}</td>
+                <td class="td">{{ formatDate(item.requestDate) }}</td>
+                <td class="td">{{ formatMoney(item.requestedAmount) }}</td>
+                <td class="td">{{ formatMoney(item.approvedAmount) }}</td>
+                <td class="td">
+                  <span class="badge" [ngClass]="getStatusClass(item.status)">
+                    {{ item.status }}
+                  </span>
+                </td>
+                <td class="td">
+                  <div class="relative flex justify-center">
+                    <button
+                      type="button"
+                      class="flex items-center gap-2 rounded btn-secondary px-2 py-1 text-sm"
+                      (click)="toggleActionsMenu(item, $event); $event.stopPropagation()">
+                      Acciones
+                      <span class="inline-block h-2.5 w-2.5 rotate-45 border-r-2 border-b-2 border-current"></span>
+                    </button>
+
+                    @if (openedActionsMenuId() === item.creditRequestId) {
+                      <div
+                        class="fixed z-30 min-w-56 rounded-xl border bg-white p-2 shadow-lg"
+                        [style.top.px]="actionsMenuPosition()?.top"
+                        [style.left.px]="actionsMenuPosition()?.left"
+                        (click)="$event.stopPropagation()">
+                        <button
+                          class="w-full rounded-lg px-3 py-2 text-left text-base hover:bg-slate-50"
+                          (click)="downloadCreditRequestPdf(item); closeActionsMenu()"
+                          [disabled]="downloadingPdfId() === item.creditRequestId">
+                          Solicitud
+                        </button>
+
+                        <button
+                          class="mt-1 w-full rounded-lg px-3 py-2 text-left text-base hover:bg-slate-50"
+                          (click)="openCreditStatusDialog(item)">
+                          Ver estado del crédito
+                        </button>
+
+                        <button
+                          class="mt-1 w-full rounded-lg px-3 py-2 text-left text-base hover:bg-slate-50"
+                          (click)="openPaymentHistoryDialog(item)">
+                          Ver historial de pagos
+                        </button>
+
+                        <button
+                          class="mt-1 w-full rounded-lg px-3 py-2 text-left text-base hover:bg-slate-50"
+                          (click)="openPaymentRecordDialog(item)">
+                          Registrar pago
+                        </button>
+
+                        <button
+                          class="mt-1 w-full rounded-lg px-3 py-2 text-left text-base hover:bg-slate-50"
+                          (click)="openCreditDebitNoteDialog(item)">
+                          Aplicar nota de crédito/débito
+                        </button>
+
+                        @if (item.paymentPlan) {
+                          <button
+                            class="mt-1 w-full rounded-lg px-3 py-2 text-left text-base hover:bg-slate-50"
+                            (click)="openPaymentPlan(item); closeActionsMenu()">
+                            Ver plan
+                          </button>
+
+                          <button
+                            class="mt-1 w-full rounded-lg px-3 py-2 text-left text-base hover:bg-slate-50"
+                            (click)="downloadPaymentPlanPdf(item); closeActionsMenu()"
+                            [disabled]="downloadingPlanPdfId() === item.creditRequestId">
+                            Plan de pago
+                          </button>
+                        } @else {
+                          <span class="mt-1 block rounded-lg bg-gray-100 px-3 py-2 text-xs italic text-slate-500">Sin plan asignado</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+
+            @if (!isLoading() && items().length === 0) {
+              <tr>
+                <td colspan="8" class="py-6 text-center text-gray-500">
+                  No hay solicitudes registradas
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginación -->
+      <div class="mt-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <button (click)="setPage(currentPage() - 1)" class="btn-secondary-sm">Anterior</button>
+          <span class="text-sm">Página {{ currentPage() }} de {{ totalPages() }}</span>
+          <button (click)="setPage(currentPage() + 1)" class="btn-secondary-sm">Siguiente</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-sm">Filas</label>
+          <select (change)="setPageSize($any($event.target).value)" class="input-sm">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+  }
+
+  <!-- Customer Selector Modal -->
+  @if (showCustomerSelector()) {
+    <app-customer-selector
+      (customerSelected)="onCustomerSelected($event)"
+      (cancel)="closeCustomerSelector()">
+    </app-customer-selector>
+  }
+
+  <!-- Payment Plan Modal -->
+  @if (showPlanModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div class="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl">
+        <div class="mb-4 flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-semibold">Plan de pago</h2>
+            <p class="text-sm text-gray-500">
+              {{ selectedPlan()?.frequency }} ·
+              {{ formatDate(selectedPlan()?.startDate ?? null) }} →
+              {{ formatDate(selectedPlan()?.closingDate ?? null) }}
+            </p>
+          </div>
+          <button class="btn-secondary-sm" (click)="closePaymentPlan()">Cerrar</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-4 mb-5 text-sm">
+          <div class="card-metric">
+            <span>Cuotas</span>
+            <strong>{{ selectedPlan()?.details?.length }}</strong>
+          </div>
+          <div class="card-metric">
+            <span>Capital</span>
+            <strong>{{ formatMoney(totalPrincipal()) }}</strong>
+          </div>
+          <div class="card-metric">
+            <span>Intereses</span>
+            <strong>{{ formatMoney(totalInterest()) }}</strong>
+          </div>
+          <div class="card-metric">
+            <span>Total</span>
+            <strong>{{ formatMoney(totalPayment()) }}</strong>
+          </div>
+        </div>
+
+        <div class="max-h-80 overflow-y-auto border rounded-xl">
+          <table class="w-full text-sm">
+            <thead>
+            <tr class="text-left">
+              <th class="th">#</th>
+              <th class="th">Fecha</th>
+              <th class="th">Capital</th>
+              <th class="th">Interés</th>
+              <th class="th">Total</th>
+              <th class="th">Saldo</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (d of planWithBalance(); track d.quotaNumber) {
+                <tr class="tr">
+                  <td class="td font-medium">{{ d.quotaNumber }}</td>
+                  <td class="td">{{ formatDate(d.paymentDate) }}</td>
+                  <td class="td text-blue-600">{{ formatMoney(d.mainAmount) }}</td>
+                  <td class="td text-amber-600">{{ formatMoney(d.interestAmount) }}</td>
+                  <td class="td font-semibold">{{ formatMoney(d.total) }}</td>
+                  <td class="td text-gray-500">{{ formatMoney(d.balance) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (showPaymentRecordDialog()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" (click)="closePaymentRecordDialog()">
+      <div class="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl" (click)="$event.stopPropagation()">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-semibold">Registrar pago</h2>
+            <p class="text-sm text-slate-500">Caso {{ selectedPaymentRecordItem()?.caseCode }}</p>
+          </div>
+          <button type="button" class="btn-secondary-sm" (click)="closePaymentRecordDialog()">Cerrar</button>
+        </div>
+
+        <app-credit-payment-record></app-credit-payment-record>
+      </div>
+    </div>
+  }
+
+  @if (showCreditDebitNoteDialog()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" (click)="closeCreditDebitNoteDialog()">
+      <div class="w-full max-w-4xl rounded-2xl bg-white p-6 shadow-xl" (click)="$event.stopPropagation()">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-semibold">Aplicar nota de crédito/débito</h2>
+            <p class="text-sm text-slate-500">Caso {{ selectedCreditDebitNoteItem()?.caseCode }}</p>
+          </div>
+          <button type="button" class="btn-secondary-sm" (click)="closeCreditDebitNoteDialog()">Cerrar</button>
+        </div>
+
+        <app-credit-debit-note-form
+          [creditRequest]="selectedCreditDebitNoteItem()"
+          (submitted)="closeCreditDebitNoteDialog()">
+        </app-credit-debit-note-form>
+      </div>
+    </div>
+  }
+
+  @if (showCreditStatusDialog()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" (click)="closeCreditStatusDialog()">
+      <div class="w-full max-w-5xl rounded-2xl bg-white p-6 shadow-xl" (click)="$event.stopPropagation()">
+        <div class="mb-4 flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-semibold">Estado del crédito</h2>
+            <p class="text-sm text-slate-500">Caso {{ selectedCreditStatusItem()?.caseCode }}</p>
+          </div>
+          <button type="button" class="btn-secondary-sm" (click)="closeCreditStatusDialog()">Cerrar</button>
+        </div>
+
+        <app-credit-status
+          [creditStatusDetail]="creditState()"
+          [loading]="isCreditStateLoading()"
+          [errorMessage]="creditStateError()">
+        </app-credit-status>
+      </div>
+    </div>
+  }
+
+</section>

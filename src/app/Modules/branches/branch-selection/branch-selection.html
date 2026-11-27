@@ -1,0 +1,15 @@
+<section class="mx-auto mt-8 grid w-full max-w-8xl grid-cols-1 place-items-center gap-6 sm:grid-cols-2 sm:gap-10">
+  @for (branch of branches(); track branch) {
+    <button
+      type="button"
+      (click)="onSelectBranch(branch)"
+      class="flex w-full max-w-sm flex-col items-center gap-2 rounded-xl p-2 text-center"
+    >
+      <img src="/assets/Logo_Boro_Positive.png" alt="B'ORO" class="h-20.5 w-45 rounded-2xl object-cover" />
+      <h2 class="text-[20px] font-semibold leading-[1.2] text-(--color-text-main)">{{ branch }}</h2>
+    </button>
+  }
+  <div class="col-span-full flex w-full items-center justify-center">
+    <app-loader [active]="isLoading()" />
+  </div>
+</section>

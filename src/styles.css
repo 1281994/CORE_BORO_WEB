@@ -1,0 +1,36 @@
+/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+@import "tailwindcss";
+
+:root {
+	--primary-active-button-bg: #3b82f6;
+	--primary-over-button-bg: #1d4ed8;
+	--bg-form: #f8fafc;
+
+	--color-brand-default: #1f2e54;
+	--color-brand-over: #16213c;
+	--color-bg-app: #f1f5f8;
+	--color-bg-section: #e9eaee;
+	--color-bg-breadcrumbs: #e2e8f0;
+	--color-bg-action-over: #94a3b8;
+	--color-bg-hover: #d8dbe2;
+	--color-bg-row-alt: #fbfdff;
+	--color-border-default: #69738c;
+	--color-border-auth: #989fb0;
+	--color-border-soft: #cbd5e1;
+	--color-border-muted: #d6dbe3;
+	--color-text-main: #0f172a;
+	--color-text-secondary: #475569;
+	--color-text-muted: #64748b;
+	--color-text-nav: #f1f5f8;
+	--color-secondary-brand: #d29a21;
+	--color-secondary-brand-text: #58410e;
+	--color-table-head: #13263f;
+}
+
+html,
+body {
+	font-family: 'Inter', sans-serif;
+}

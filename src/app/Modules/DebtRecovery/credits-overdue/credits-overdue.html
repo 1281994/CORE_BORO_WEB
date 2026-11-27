@@ -1,0 +1,203 @@
+<section class="flex w-full flex-1 flex-col min-h-0 px-4">
+  <div class="mb-4 flex items-center justify-between">
+    <h2 class="text-lg font-semibold text-(--color-text-main)">Monitor de mora</h2>
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-(--color-text-secondary)">
+        {{ items().length ? ((currentPage() - 1) * pageSize()) + 1 : 0 }}-{{ ((currentPage() - 1) * pageSize()) + items().length }}/{{ totalItems() }}
+      </span>
+      <button
+        type="button"
+        class="btn-secondary-sm flex items-center gap-1"
+        (click)="downloadPdf()"
+        [disabled]="downloadingPdf() || items().length === 0">
+        @if (downloadingPdf()) {
+          <span>Generando…</span>
+        } @else {
+          <span>Exportar PDF</span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <app-loader [active]="isLoading()"></app-loader>
+
+  <div class="mb-4 rounded-2xl border bg-white p-4 shadow-sm">
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <input
+        type="number"
+        min="1"
+        class="input"
+        placeholder="Número de caso"
+        [ngModel]="caseCodeNumberInput()"
+        (ngModelChange)="onCaseCodeNumberChange($event)" />
+
+      <input
+        type="text"
+        class="input"
+        placeholder="Número de identificación"
+        [ngModel]="identificationNumberInput()"
+        (ngModelChange)="onIdentificationNumberChange($event)" />
+    </div>
+
+    <div class="mt-3 flex justify-end gap-2">
+      <button class="btn-secondary-sm" (click)="clearFilters()">Limpiar</button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="mb-3 text-sm text-red-600">{{ errorMessage() }}</p>
+  }
+
+  @if (pdfError()) {
+    <p class="mb-3 text-sm text-red-600">{{ pdfError() }}</p>
+  }
+
+  <div class="flex-1 overflow-y-auto rounded-2xl border bg-white">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left">
+          <th class="th">Caso</th>
+          <th class="th">Cliente</th>
+          <th class="th">Sucursal</th>
+          <th class="th">Total en mora</th>
+          <th class="th">Cuotas vencidas</th>
+          <th class="th">Días mora</th>
+          <th class="th text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of items(); track item.creditStateId) {
+          <tr class="tr">
+            <td class="td font-medium">{{ item.caseCode }}</td>
+            <td class="td">{{ item.customerName }}</td>
+            <td class="td">{{ item.branchName }}</td>
+            <td class="td font-semibold">{{ formatMoney(item.totalAmountDea) }}</td>
+            <td class="td">{{ item.expiredFees }}</td>
+            <td class="td">{{ item.daysOverdue }}</td>
+            <td class="td text-center">
+              <button
+                type="button"
+                class="btn-secondary-sm"
+                (click)="openActionsModal(item, $event)">
+                Acciones
+              </button>
+            </td>
+          </tr>
+        }
+
+        @if (!isLoading() && items().length === 0) {
+          <tr>
+            <td colspan="7" class="py-6 text-center text-gray-500">
+              No hay créditos en mora para mostrar
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+
+@if (showAgreementModal() && selectedAgreementItem(); as agreementDetail) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" (click)="closeAgreementModal()">
+    <article class="w-full max-w-4xl rounded-2xl bg-white p-6 shadow-xl" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Registrar acuerdo de pago">
+      <header class="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-semibold text-(--color-text-main)">Registrar acuerdo de pago</h3>
+          <p class="text-sm text-(--color-text-secondary)">Caso {{ agreementDetail.caseCode }}</p>
+        </div>
+        <button type="button" class="btn-secondary-sm" (click)="closeAgreementModal()">Cerrar</button>
+      </header>
+
+      <app-payment-agreement [creditItem]="agreementDetail" (closed)="closeAgreementModal()"></app-payment-agreement>
+    </article>
+  </div>
+}
+  <div class="mt-4 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <button (click)="setPage(currentPage() - 1)" class="btn-secondary-sm">Anterior</button>
+      <span class="text-sm">Página {{ currentPage() }} de {{ totalPages() }}</span>
+      <button (click)="setPage(currentPage() + 1)" class="btn-secondary-sm">Siguiente</button>
+    </div>
+  </div>
+</section>
+
+@if (showActionsModal() && selectedActionsItem(); as actionItem) {
+  <div class="fixed inset-0 z-50 bg-transparent" (click)="closeActionsModal()">
+    <article
+      class="fixed w-72 rounded-2xl bg-white p-6 shadow-xl"
+      [style.top.px]="actionsModalPosition()?.top"
+      [style.left.px]="actionsModalPosition()?.left"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Acciones de crédito en mora">
+      <header class="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-semibold text-(--color-text-main)">Acciones</h3>
+        </div>
+        <button type="button" class="btn-secondary-sm" (click)="closeActionsModal()">Cerrar</button>
+      </header>
+
+      <div class="grid gap-3">
+        <button type="button" class="btn-secondary-sm w-full justify-start" (click)="openDetailModal(actionItem)">
+          Ver detalle
+        </button>
+
+        <button type="button" class="btn-primary-sm w-full justify-start" (click)="openAgreementModal(actionItem)">
+          Acuerdo de pago
+        </button>
+
+        <button type="button" class="btn-secondary-sm w-full justify-start" (click)="openPaymentAgreementListModal(actionItem)">
+          Lista de acuerdos
+        </button>
+      </div>
+    </article>
+  </div>
+}
+
+@if (showPaymentAgreementListModal() && selectedPaymentAgreementListItem(); as paymentAgreementListItem) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" (click)="closePaymentAgreementListModal()">
+    <article class="w-full max-w-5xl rounded-2xl bg-white p-6 shadow-xl" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Lista de acuerdos de pago">
+      <header class="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-semibold text-(--color-text-main)">Lista de acuerdos</h3>
+          <p class="text-sm text-(--color-text-secondary)">Caso {{ paymentAgreementListItem.caseCode }}</p>
+        </div>
+        <button type="button" class="btn-secondary-sm" (click)="closePaymentAgreementListModal()">Cerrar</button>
+      </header>
+
+      <app-payment-agreement-list [creditItem]="paymentAgreementListItem"></app-payment-agreement-list>
+    </article>
+  </div>
+}
+
+@if (showDetailModal() && selectedItem(); as detail) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" (click)="closeDetailModal()">
+    <article class="w-full max-w-4xl rounded-2xl bg-white p-6 shadow-xl" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Detalle de crédito en mora">
+      <header class="mb-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-(--color-text-main)">Detalle de crédito en mora</h3>
+          <p class="text-sm text-(--color-text-secondary)">Caso {{ detail.caseCode }}</p>
+        </div>
+        <button type="button" class="btn-secondary-sm" (click)="closeDetailModal()">Cerrar</button>
+      </header>
+
+      <div class="grid gap-3 md:grid-cols-2">
+        <div class="detail-card"><span>Cliente</span><strong>{{ detail.customerName }}</strong></div>
+        <div class="detail-card"><span>Identificación</span><strong>{{ detail.identificationNumber }}</strong></div>
+        <div class="detail-card"><span>Sucursal</span><strong>{{ detail.branchName }}</strong></div>
+        <div class="detail-card"><span>Frecuencia</span><strong>{{ detail.paymentFrequency }}</strong></div>
+        <div class="detail-card"><span>Monto aprobado</span><strong>{{ formatMoney(detail.amountApproved) }}</strong></div>
+        <div class="detail-card"><span>Total en mora</span><strong>{{ formatMoney(detail.totalAmountDea) }}</strong></div>
+        <div class="detail-card"><span>Capital pendiente</span><strong>{{ formatMoney(detail.outstandingCapitalBalance) }}</strong></div>
+        <div class="detail-card"><span>Interés pendiente</span><strong>{{ formatMoney(detail.outstandingInterestBalance) }}</strong></div>
+        <div class="detail-card"><span>Cuotas pagadas</span><strong>{{ detail.paidFees ?? '-' }}</strong></div>
+        <div class="detail-card"><span>Cuotas vencidas</span><strong>{{ detail.expiredFees }}</strong></div>
+        <div class="detail-card"><span>Días de mora</span><strong>{{ detail.daysOverdue }}</strong></div>
+        <div class="detail-card"><span>Inicio</span><strong>{{ formatDate(detail.startDate) }}</strong></div>
+        <div class="detail-card"><span>Cierre</span><strong>{{ formatDate(detail.closingDate) }}</strong></div>
+        <div class="detail-card"><span>Creado</span><strong>{{ formatDate(detail.createdAt) }}</strong></div>
+      </div>
+    </article>
+  </div>
+}

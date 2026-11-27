@@ -1,0 +1,6 @@
+/* Minimal styling - prefer Tailwind in templates. Kept for non-Tailwind fallbacks. */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

@@ -1,0 +1,80 @@
+@if (loading) {
+  <p class="text-sm text-(--color-text-secondary)">Cargando estado de cuenta...</p>
+} @else if (errorMessage) {
+  <p class="text-sm text-red-600">{{ errorMessage }}</p>
+} @else if (!creditStatusDetail) {
+  <p class="text-sm text-(--color-text-secondary)">No hay información para mostrar.</p>
+} @else {
+  <div class="mb-5 grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
+    <div class="card-metric">
+      <span>Capital pendiente</span>
+      <strong>{{ formatMoney(creditStatusDetail.outstandingCapitalBalance) }}</strong>
+    </div>
+
+    <div class="card-metric">
+      <span>Interés pendiente</span>
+      <strong>{{ formatMoney(creditStatusDetail.outstandingInterestBalance) }}</strong>
+    </div>
+
+    <div class="card-metric">
+      <span>Total en mora</span>
+      <strong>{{ formatMoney(creditStatusDetail.totalAmountDea) }}</strong>
+    </div>
+
+    <div class="card-metric">
+      <span>Cuotas pagadas</span>
+      <strong>{{ creditStatusDetail.paidFees ?? '-' }}</strong>
+    </div>
+
+    <div class="card-metric">
+      <span>Cuotas vencidas</span>
+      <strong>{{ creditStatusDetail.expiredFees }}</strong>
+    </div>
+
+    <div class="card-metric">
+      <span>Días de mora</span>
+      <strong>{{ creditStatusDetail.daysOverdue }}</strong>
+    </div>
+  </div>
+
+  <h4 class="mb-3 text-sm font-semibold text-(--color-brand-default)">Detalle de cuotas</h4>
+
+  @if (!creditStatusDetail.quotas.length) {
+    <p class="text-sm text-(--color-text-secondary)">No hay cuotas para mostrar.</p>
+  } @else {
+    <div class="max-h-80 overflow-y-auto rounded-xl border border-(--color-border-muted)">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left">
+            <th class="th"># Cuota</th>
+            <th class="th">Fecha de pago</th>
+            <th class="th">Capital</th>
+            <th class="th">Interés</th>
+            <th class="th">Seguro</th>
+            <th class="th">Otros cargos</th>
+            <th class="th">Capacitación</th>
+            <th class="th">Gastos adm.</th>
+            <th class="th">Total</th>
+            <th class="th">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (quota of creditStatusDetail.quotas; track quota.paymentPlanDetailsId) {
+            <tr class="tr">
+              <td class="td font-medium">{{ quota.quotaNumber }}</td>
+              <td class="td">{{ formatDate(quota.paymentDate) }}</td>
+              <td class="td">{{ formatMoney(quota.mainAmount) }}</td>
+              <td class="td">{{ formatMoney(quota.interestAmount) }}</td>
+              <td class="td">{{ formatMoney(quota.paymentInsurance) }}</td>
+              <td class="td">{{ formatMoney(quota.otherCharges) }}</td>
+              <td class="td">{{ formatMoney(quota.capacitation) }}</td>
+              <td class="td">{{ formatMoney(quota.administrativeExpenses) }}</td>
+              <td class="td font-semibold">{{ formatMoney(quota.totalPayment) }}</td>
+              <td class="td">{{ quota.feeState || '-' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

@@ -1,0 +1,987 @@
+@if (showQualitativeStep()) {
+  <div class="mx-auto w-full rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm">
+
+    <!-- HEADER -->
+    <div class="mb-8">
+      <h2 class="text-3xl font-black text-slate-800">
+        Seleccionar Evaluación Cualitativa
+      </h2>
+      <p class="mt-2 text-sm text-slate-500">
+        Seleccione la evaluación cualitativa que será utilizada para generar la solicitud de crédito.
+      </p>
+    </div>
+
+    <!-- CARDS -->
+    <div class="grid grid-cols-1 gap-5">
+      @for (eval of qualitativeEvaluations; track eval.qualitativeEvaluationId) {
+        <button
+          type="button"
+          (click)="selectedQualitativeEvaluationId = eval.qualitativeEvaluationId"
+          class="group relative overflow-hidden rounded-3xl border bg-white p-6 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+          [class.border-amber-400]="selectedQualitativeEvaluationId === eval.qualitativeEvaluationId"
+          [class.ring-4]="selectedQualitativeEvaluationId === eval.qualitativeEvaluationId"
+          [class.ring-amber-100]="selectedQualitativeEvaluationId === eval.qualitativeEvaluationId"
+          [class.bg-amber-50]="selectedQualitativeEvaluationId === eval.qualitativeEvaluationId"
+          [class.border-slate-200]="selectedQualitativeEvaluationId !== eval.qualitativeEvaluationId">
+
+          <!-- Glow -->
+          <div class="absolute right-0 top-0 h-28 w-28 rounded-full bg-amber-100 blur-3xl opacity-40"></div>
+
+          <div class="relative">
+            <!-- TOP -->
+            <div class="mb-5 flex items-start justify-between">
+              <div>
+                <p class="text-xs uppercase tracking-[0.2em] text-slate-400">Evaluación Cualitativa</p>
+                <h3 class="mt-2 text-xl font-black text-slate-800">
+                  {{ formatDate(eval.evaluationDate) }}
+                </h3>
+              </div>
+              <div class="flex h-10 w-10 items-center justify-center rounded-full border text-sm font-black transition-all"
+                [class.border-amber-500]="selectedQualitativeEvaluationId === eval.qualitativeEvaluationId"
+                [class.bg-amber-500]="selectedQualitativeEvaluationId === eval.qualitativeEvaluationId"
+                [class.text-white]="selectedQualitativeEvaluationId === eval.qualitativeEvaluationId"
+                [class.border-slate-300]="selectedQualitativeEvaluationId !== eval.qualitativeEvaluationId"
+                [class.text-slate-400]="selectedQualitativeEvaluationId !== eval.qualitativeEvaluationId">
+                @if (selectedQualitativeEvaluationId === eval.qualitativeEvaluationId) {
+                  ✓
+                } @else {
+                  +
+                }
+              </div>
+            </div>
+
+            <!-- BODY - Summary -->
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <p class="text-xs uppercase tracking-wide text-slate-400">Peso Total</p>
+                <p class="mt-1 text-lg font-black text-amber-600">{{ eval.totalWeight || 0 }}</p>
+              </div>
+              <div>
+                <p class="text-xs uppercase tracking-wide text-slate-400">Valoración</p>
+                <p class="mt-1 text-2xl font-black text-emerald-600">{{ eval.totalValuation || 0 }}</p>
+              </div>
+              <div>
+                <p class="text-xs uppercase tracking-wide text-slate-400">Estado</p>
+                <span class="mt-1 inline-flex rounded-full px-3 py-1 text-xs font-bold"
+                  [class.bg-emerald-100]="eval.status"
+                  [class.text-emerald-700]="eval.status"
+                  [class.bg-red-100]="!eval.status"
+                  [class.text-red-700]="!eval.status">
+                  {{ eval.status ? 'Activa' : 'Inactiva' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Appreciation Analysis Preview -->
+            @if (eval.appreciationAnalysis) {
+              <div class="mb-4 rounded-xl bg-amber-50 p-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-amber-600">Análisis</p>
+                <p class="mt-1 line-clamp-2 text-sm text-amber-800">{{ eval.appreciationAnalysis }}</p>
+              </div>
+            }
+
+            <!-- Expand/Collapse Button -->
+            <button
+              type="button"
+              (click)="toggleQualitativeDetail(eval.qualitativeEvaluationId); $event.stopPropagation()"
+              class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-200 bg-white px-4 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-50">
+              @if (expandedQualitativeEvaluationId() === eval.qualitativeEvaluationId) {
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                </svg>
+                Ocultar detalle
+              } @else {
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+                Ver detalle completo
+              }
+            </button>
+
+            @if (expandedQualitativeEvaluationId() === eval.qualitativeEvaluationId && eval.sourcesAnalyses!.length) {
+              <div class="mt-5 space-y-4 animate-in fade-in duration-200">
+                @for (source of eval.sourcesAnalyses; track source.consultedSourceId) {
+                  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    <div class="flex items-center gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3">
+                      <div class="flex h-7 w-7 items-center justify-center rounded-full bg-amber-100">
+                        <span class="text-xs font-bold text-amber-700">{{ source.consultedSourceId }}</span>
+                      </div>
+                      <h4 class="font-semibold text-slate-800">{{ source.sourceName }}</h4>
+                    </div>
+                    <div class="p-4">
+                      @for (macro of source.macroCriterions; track macro.macroCriterionId) {
+                        <div class="mb-4 last:mb-0">
+                          <h5 class="mb-2 text-sm font-bold text-amber-600">{{ macro.macroCriterionName }}</h5>
+                          <div class="space-y-2 pl-3">
+                            @for (detail of macro.details; track detail.macroCriterionQuestionId) {
+                              <div class="rounded-lg border border-slate-100 bg-slate-50 p-3">
+                                <p class="text-sm font-medium text-slate-700">{{ detail.macroCriterionQuestion }}</p>
+                                <div class="mt-1 flex items-center gap-2">
+                                  <span class="text-xs text-slate-400">Escala:</span>
+                                  <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                                    {{ detail.equivalenceScaleLegend }}
+                                  </span>
+                                </div>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </button>
+      }
+    </div>
+
+    <!-- FOOTER -->
+    <div class="mt-10 flex justify-end">
+      <button
+        type="button"
+        [disabled]="!selectedQualitativeEvaluationId"
+        class="rounded-2xl bg-(--color-secondary-brand) px-7 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-40"
+        (click)="goToRequestForm()">
+        Continuar
+      </button>
+    </div>
+  </div>
+}
+
+@if (!showQualitativeStep() && !showChargesStep() && !showGuaranteesStep()) {
+<div class="mx-auto w-full rounded-2xl border border-(--color-border-muted) bg-slate-50 p-6 shadow-sm sm:p-8">
+  <h2 class="mb-6 text-xl font-semibold text-(--color-brand-default)">Datos Generales</h2>
+  <form #form="ngForm" (ngSubmit)="goToChargesStep(form)" autocomplete="off">
+    <!-- SUMMARY CARDS -->
+    <div class="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+
+      <!-- Número de cuotas -->
+      <div
+        class="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+
+        <div class="absolute right-0 top-0 h-24 w-24 rounded-full bg-blue-100 blur-2xl opacity-60"></div>
+
+        <div class="relative">
+          <div class="mb-3 flex items-center justify-between">
+            <span class="text-sm font-semibold uppercase tracking-wide text-slate-500">
+              Número de cuotas
+            </span>
+
+            <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-blue-100">
+              <svg class="h-6 w-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10m-11 9h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v11a2 2 0 002 2z">
+                </path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="text-2xl font-black text-slate-900">
+            {{ installments || 0 }}
+          </div>
+
+          <p class="mt-2 text-sm text-slate-500">
+            Según el plazo y la frecuencia seleccionada.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tasa de interés -->
+      <div
+        class="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+
+        <div class="absolute right-0 top-0 h-24 w-24 rounded-full bg-emerald-100 blur-2xl opacity-60"></div>
+
+        <div class="relative">
+          <div class="mb-3 flex items-center justify-between">
+            <span class="text-sm font-semibold uppercase tracking-wide text-slate-500">
+              Tasa de interés
+            </span>
+
+            <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-emerald-100">
+              <svg class="h-6 w-6 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 8c-1.657 0-3 1.12-3 2.5S10.343 13 12 13s3 1.12 3 2.5S13.657 18 12 18m0-10V6m0 12v-2">
+                </path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="text-2xl font-black text-slate-900">
+            {{ interestRate || 0 }}%
+          </div>
+
+          <p class="mt-2 text-sm text-slate-500">
+            {{
+              applyPreferentialRate
+                ? 'Tasa preferencial aplicada.'
+                : 'Tasa estándar aplicada.'
+            }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Valor cuota -->
+      <div
+        class="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+
+        <div class="absolute right-0 top-0 h-24 w-24 rounded-full bg-amber-100 blur-2xl opacity-60"></div>
+
+        <div class="relative">
+          <div class="mb-3 flex items-center justify-between">
+            <span class="text-sm font-semibold uppercase tracking-wide text-slate-500">
+              Valor estimado cuota
+            </span>
+
+            <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-amber-100">
+              <svg class="h-6 w-6 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 9V7a5 5 0 00-10 0v2m-2 0h14l-1 10H6L5 9z">
+                </path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="text-2xl font-black text-slate-900">
+            {{ formatCurrency(estimatedInstallmentValue) }}
+          </div>
+
+          <p class="mt-2 text-sm text-slate-500">
+            Calculado automáticamente con amortización francesa.
+          </p>
+        </div>
+      </div>
+    </div>
+    @if (quantitativeEvaluation) {
+    <div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">
+            Resumen Financiero del Cliente
+          </h3>
+
+          <p class="text-xs text-slate-500">
+            Validación automática de capacidad de pago
+          </p>
+        </div>
+
+        <div
+          class="rounded-full px-3 py-1 text-xs font-bold"
+          [class.bg-emerald-100]="isCreditViable"
+          [class.text-emerald-700]="isCreditViable"
+          [class.bg-red-100]="!isCreditViable"
+          [class.text-red-700]="!isCreditViable">
+
+          {{ isCreditViable ? 'CRÉDITO VIABLE' : 'RIESGO ALTO' }}
+
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="grid grid-cols-2 gap-4 p-4 md:grid-cols-5">
+
+        <div>
+          <p class="text-xs uppercase tracking-wide text-slate-500">
+            Ingresos
+          </p>
+
+          <p class="mt-1 text-sm font-bold text-slate-800">
+            {{ formatCurrency(quantitativeEvaluation.totalPositive!) }}
+          </p>
+        </div>
+
+        <div>
+          <p class="text-xs uppercase tracking-wide text-slate-500">
+            Egresos
+          </p>
+
+          <p class="mt-1 text-sm font-bold text-red-600">
+            {{ formatCurrency(quantitativeEvaluation.totalNegative!) }}
+          </p>
+        </div>
+
+        <div>
+          <p class="text-xs uppercase tracking-wide text-slate-500">
+            Flujo Neto
+          </p>
+
+          <p class="mt-1 text-sm font-bold text-blue-700">
+            {{ formatCurrency(quantitativeEvaluation.netFlow!) }}
+          </p>
+        </div>
+
+        <div>
+          <p class="text-xs uppercase tracking-wide text-slate-500">
+            Capacidad Pago
+          </p>
+
+          <p class="mt-1 text-sm font-bold text-emerald-700">
+            {{ formatCurrency(quantitativeEvaluation.paymentCapacity!) }}
+          </p>
+        </div>
+
+        <div>
+          <p class="text-xs uppercase tracking-wide text-slate-500">
+            Diferencia
+          </p>
+
+          <p
+            class="mt-1 text-sm font-black"
+            [class.text-emerald-700]="paymentDifference >= 0"
+            [class.text-red-600]="paymentDifference < 0">
+
+            {{ formatCurrency(paymentDifference) }}
+
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Warning -->
+      <div
+        class="border-t px-4 py-3 text-sm font-medium"
+        [class.border-emerald-100]="isCreditViable"
+        [class.bg-emerald-50]="isCreditViable"
+        [class.text-emerald-700]="isCreditViable"
+        [class.border-red-100]="!isCreditViable"
+        [class.bg-red-50]="!isCreditViable"
+        [class.text-red-700]="!isCreditViable">
+
+        @if (isCreditViable) {
+
+          La cuota estimada es compatible con la capacidad de pago del cliente.
+
+        } @else {
+
+          Advertencia: la cuota estimada supera la capacidad de pago registrada del cliente.
+
+        }
+
+      </div>
+
+    </div>
+
+    }
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <div class="space-y-1.5">
+        <label class="block text-sm font-medium text-(--color-text-main)">Fecha de Solicitud *</label>
+        <mat-form-field class="w-full">
+          <input
+            matInput
+            class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main) outline-none transition focus:border-(--color-secondary-brand) focus:ring-2 focus:ring-(--color-secondary-brand)/20"
+            [(ngModel)]="requestDate"
+            name="requestDate"
+            #requestDateRef="ngModel"
+            [matDatepicker]="requestDatePicker"
+            placeholder="Seleccionar fecha"
+            required />
+          <mat-datepicker-toggle matIconSuffix [for]="requestDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #requestDatePicker></mat-datepicker>
+        </mat-form-field>
+        @if (requestDateRef.invalid && (requestDateRef.touched || form.submitted)) {
+          <p class="text-red-500 text-xs mt-1">Seleccione una fecha</p>
+        }
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-sm font-medium text-(--color-text-main)">Empleado Asignado *</label>
+        <select
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main) outline-none transition focus:border-(--color-secondary-brand) focus:ring-2 focus:ring-(--color-secondary-brand)/20"
+          [(ngModel)]="assignedEmployee"
+          name="assignedEmployee"
+          #assignedEmployeeRef="ngModel"
+          required>
+          <option *ngFor="let emp of employeesList()" [value]="emp.id">{{ emp.name }}</option>
+        </select>
+        @if (assignedEmployeeRef.invalid && (assignedEmployeeRef.touched || form.submitted)) {
+          <p class="text-red-500 text-xs mt-1">Este campo es obligatorio</p>
+        }
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-sm font-medium text-(--color-text-main)">Monto Solicitado *</label>
+        <input
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main) outline-none transition focus:border-(--color-secondary-brand) focus:ring-2 focus:ring-(--color-secondary-brand)/20"
+          type="number"
+          [(ngModel)]="requestedAmount"
+          name="requestedAmount"
+          (ngModelChange)="calculateInstallments()"
+          #requestedAmountRef="ngModel"
+          required />
+          @if (requestedAmountRef.invalid && (requestedAmountRef.touched || form.submitted)) {
+            <p class="text-red-500 text-xs mt-1">Ingrese el monto solicitado</p>
+          }
+      </div>
+      <div class="space-y-1.5 h-16">
+        <label class="block text-sm font-medium text-(--color-text-main)">Destino del Crédito *</label>
+        <select
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main) outline-none transition focus:border-(--color-secondary-brand) focus:ring-2 focus:ring-(--color-secondary-brand)/20"
+          [(ngModel)]="creditPurpose"
+          name="creditPurpose"
+          #creditPurposeRef="ngModel"
+          required>
+          <option value="" disabled selected>Seleccionar destino</option>
+          <option *ngFor="let option of creditPurposeOptions" [value]="option">{{ option }}</option>
+        </select>
+        @if (creditPurposeRef.invalid && (creditPurposeRef.touched || form.submitted)) {
+          <p class="text-red-500 text-xs mt-1">Este campo es obligatorio</p>
+        }
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-sm font-medium text-(--color-text-main)">Plazo (Meses) *</label>
+        <input
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base leading-6 text-(--color-text-main) outline-none transition focus:border-(--color-secondary-brand) focus:ring-2 focus:ring-(--color-secondary-brand)/20"
+          type="number"
+          [(ngModel)]="term"
+          (ngModelChange)="calculateInstallments()"
+          name="term"
+          #termRef="ngModel"
+          required />
+          @if (termRef.invalid && (termRef.touched || form.submitted)) {
+            <p class="text-red-500 text-xs mt-1">Este campo es obligatorio</p>
+          }
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-sm font-medium text-(--color-text-main)">
+          Frecuencia de Pago *
+        </label>
+
+        <select
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base"
+          [(ngModel)]="paymentFrequency"
+          (ngModelChange)="calculateInstallments()"
+          name="paymentFrequency"
+          required>
+          <option value="" disabled selected>Seleccionar frecuencia</option>
+          <option
+            *ngFor="let option of paymentFrequencyOptions"
+            [value]="option.value">
+
+            {{ option.label }}
+
+          </option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-sm font-medium text-(--color-text-main)">
+          Modalidad de Crédito *
+        </label>
+
+        <select
+          class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-3 text-base"
+          [(ngModel)]="selectedCreditTypeId"
+          name="creditType"
+          (change)="onCreditTypeChange(); calculateInstallments()"
+          #creditTypeRef="ngModel"
+          required>
+
+          <option value="" disabled selected>Seleccionar modalidad</option>
+
+          <option *ngFor="let type of creditTypes" [ngValue]="type.creditTypeId">
+            {{ type.typeName }}
+          </option>
+        </select>
+        @if (creditTypeRef.invalid && (creditTypeRef.touched || form.submitted)) {
+          <p class="text-red-500 text-xs mt-1">Este campo es obligatorio</p>
+        }
+      </div>
+      <div class="space-y-1.5 flex items-center gap-3 mt-2">
+        <input
+          type="checkbox"
+          id="preferentialRate"
+          [(ngModel)]="applyPreferentialRate"
+          name="applyPreferentialRate"
+          (change)="onPreferentialRateChange()"
+          class="h-4 w-4 rounded border-slate-300 text-(--color-secondary-brand)"
+        />
+
+        <label
+          for="preferentialRate"
+          class="text-sm font-medium text-(--color-text-main)">
+          Aplicar tasa de interés preferencial
+        </label>
+      </div>
+      <div class="space-y-1.5 sm:col-span-3">
+        <label class="block text-sm font-medium text-(--color-text-main)">Observaciones</label>
+        <textarea
+          class="mt-1 min-h-28 w-full rounded-lg border border-(--color-border-muted) bg-white px-3 py-2 text-base text-(--color-text-main) outline-none transition focus:border-(--color-brand-default) focus:ring-2 focus:ring-(--color-brand-default)/20"
+          rows="3"
+          [(ngModel)]="observations"
+          name="observations"></textarea>
+      </div>
+    </div>
+    <div class="mt-8 flex items-center justify-between">
+      <button
+        type="button"
+        class="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+        (click)="goBackToQualitativeStep()">
+        Regresar
+      </button>
+      <button
+        type="submit"
+        [disabled]="form.invalid"
+        class="rounded-2xl bg-(--color-secondary-brand) px-7 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02]">Continuar</button>
+    </div>
+  </form>
+</div>
+}
+
+@if (showChargesStep()) {
+
+<div class="mx-auto w-full rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm">
+
+  <!-- HEADER -->
+  <div class="mb-8">
+    <h2 class="text-2xl font-black text-slate-800">
+      Cargos Aplicables
+    </h2>
+
+    <p class="mt-2 text-sm text-slate-500">
+      Seleccione los cargos operativos que se aplicarán a esta solicitud de crédito.
+    </p>
+  </div>
+
+  <!-- CARDS -->
+  <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+
+    @for (expense of operatingExpenses; track expense.operatingExpenseId) {
+
+      <button
+        type="button"
+        (click)="toggleOperatingExpense(expense.operatingExpenseId)"
+        class="group relative overflow-hidden rounded-3xl border bg-white p-5 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+
+        [class.border-amber-400]="isExpenseSelected(expense.operatingExpenseId)"
+        [class.ring-4]="isExpenseSelected(expense.operatingExpenseId)"
+        [class.ring-amber-100]="isExpenseSelected(expense.operatingExpenseId)"
+        [class.bg-amber-50]="isExpenseSelected(expense.operatingExpenseId)"
+        [class.border-slate-200]="!isExpenseSelected(expense.operatingExpenseId)">
+
+        <!-- Glow -->
+        <div
+          class="absolute right-0 top-0 h-28 w-28 rounded-full bg-amber-100 blur-3xl opacity-40">
+        </div>
+
+        <div class="relative">
+
+          <!-- TOP -->
+          <div class="mb-4 flex items-start justify-between gap-3">
+
+            <div>
+              <h3 class="text-lg font-black text-slate-800">
+                {{ expense.name }}
+              </h3>
+
+              <p class="mt-1 text-xs uppercase tracking-wide text-slate-400">
+                Cargo operativo
+              </p>
+            </div>
+
+            <div
+              class="flex h-8 w-8 items-center justify-center rounded-full border text-sm font-black transition-all"
+
+              [class.border-amber-500]="isExpenseSelected(expense.operatingExpenseId)"
+              [class.bg-amber-500]="isExpenseSelected(expense.operatingExpenseId)"
+              [class.text-white]="isExpenseSelected(expense.operatingExpenseId)"
+              [class.border-slate-300]="!isExpenseSelected(expense.operatingExpenseId)"
+              [class.text-slate-400]="!isExpenseSelected(expense.operatingExpenseId)">
+
+              @if (isExpenseSelected(expense.operatingExpenseId)) {
+                ✓
+              } @else {
+                +
+              }
+
+            </div>
+          </div>
+
+          <!-- BODY -->
+          <div class="space-y-3">
+
+            <div>
+              <p class="text-xs uppercase tracking-wide text-slate-400">
+                Monto
+              </p>
+
+              <p class="mt-1 text-2xl font-black text-amber-600">
+                {{ formatCurrency(expense.amount || 0) }}
+              </p>
+            </div>
+
+            @if (expense.description) {
+              <p class="text-sm leading-relaxed text-slate-500">
+                {{ expense.description }}
+              </p>
+            }
+
+          </div>
+
+        </div>
+      </button>
+    }
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="mt-10 flex items-center justify-between">
+
+    <button
+      type="button"
+      class="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+      (click)="goToRequestStepFromCharges()">
+
+      Regresar
+
+    </button>
+
+    <button
+      type="button"
+      class="rounded-2xl bg-(--color-secondary-brand) px-7 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02]"
+      (click)="goToGuaranteesFromCharges()">
+
+      Continuar
+
+    </button>
+
+  </div>
+
+</div>
+}
+
+@if (showGuaranteesStep()) {
+<div class="mx-auto w-full overflow-hidden rounded-2xl border border-(--color-border-muted) bg-slate-50 shadow-sm">
+  
+  <!-- CARD DE ANÁLISIS DE COBERTURA - MOVER ARRIBA -->
+  <section class="border-b border-(--color-border-muted) px-6 py-6 sm:px-8 bg-white">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h3 class="text-lg font-semibold text-slate-800">Análisis de Cobertura de Garantías</h3>
+        <p class="text-sm text-slate-500">Validación del respaldo garantario vs monto solicitado</p>
+      </div>
+      <div
+        class="rounded-full px-4 py-2 text-sm font-bold"
+        [class.bg-emerald-100]="isGuaranteeCoverageSufficient()"
+        [class.text-emerald-700]="isGuaranteeCoverageSufficient()"
+        [class.bg-red-100]="!isGuaranteeCoverageSufficient()"
+        [class.text-red-700]="!isGuaranteeCoverageSufficient()">
+        {{ isGuaranteeCoverageSufficient() ? 'COBERTURA SUFICIENTE' : 'COBERTURA INSUFICIENTE' }}
+      </div>
+    </div>
+    
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-xs uppercase tracking-wide text-slate-500">Monto Solicitado</p>
+        <p class="mt-1 text-2xl font-black text-slate-800">{{ formatCurrency(requestedAmount || 0) }}</p>
+      </div>
+      
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-xs uppercase tracking-wide text-slate-500">Total Garantías</p>
+        <p class="mt-1 text-2xl font-black text-amber-600">{{ formatCurrency(totalGuaranteeValue()) }}</p>
+        <p class="text-xs text-slate-500 mt-1">{{ selectedGuarantees().length }} bien(es) registrado(s)</p>
+      </div>
+      
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <p class="text-xs uppercase tracking-wide text-slate-500">Cobertura</p>
+        <p class="mt-1 text-2xl font-black"
+          [class.text-emerald-700]="isGuaranteeCoverageSufficient()"
+          [class.text-red-600]="!isGuaranteeCoverageSufficient()">
+          {{ guaranteeCoveragePercentage().toFixed(1) }}%
+        </p>
+        <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+          <div 
+            class="h-full rounded-full transition-all duration-300"
+            [class.bg-emerald-500]="isGuaranteeCoverageSufficient()"
+            [class.bg-red-500]="!isGuaranteeCoverageSufficient()"
+            [style.width.%]="Math.min(guaranteeCoveragePercentage(), 100)">
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Mensaje de advertencia/éxito -->
+    <div 
+      class="mt-4 rounded-2xl p-4 text-sm font-medium"
+      [class.bg-emerald-50]="isGuaranteeCoverageSufficient()"
+      [class.text-emerald-800]="isGuaranteeCoverageSufficient()"
+      [class.border]="isGuaranteeCoverageSufficient()"
+      [class.border-emerald-200]="isGuaranteeCoverageSufficient()"
+      [class.bg-red-50]="!isGuaranteeCoverageSufficient()"
+      [class.text-red-800]="!isGuaranteeCoverageSufficient()"
+      [class.border]="!isGuaranteeCoverageSufficient()"
+      [class.border-red-200]="!isGuaranteeCoverageSufficient()">
+      
+      @if (isGuaranteeCoverageSufficient()) {
+        <div class="flex items-center gap-2">
+          <svg class="h-5 w-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>El crédito cuenta con respaldo garantario suficiente para continuar.</span>
+        </div>
+      } @else {
+        <div class="flex items-center gap-2">
+          <svg class="h-5 w-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>{{ coverageWarningMessage() }}. Debe agregar más garantías para alcanzar el monto solicitado.</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Tabla de garantías -->
+  <section class="px-6 py-7 sm:px-8">
+    <h4 class="mb-4 text-md font-semibold text-slate-700">Bienes disponibles para garantía</h4>
+    <div class="overflow-x-auto">
+      <table class="min-w-full border-separate border-spacing-0 text-left text-sm text-slate-700">
+        <thead>
+          <tr class="text-xs uppercase tracking-wide text-slate-500">
+            <th class="border-b border-(--color-border-muted) px-3 py-3">Seleccionar</th>
+            <th class="border-b border-(--color-border-muted) px-3 py-3">Tipo de bien</th>
+            <th class="border-b border-(--color-border-muted) px-3 py-3">Descripción</th>
+            <th class="border-b border-(--color-border-muted) px-3 py-3">Valor estimado</th>
+            <th class="border-b border-(--color-border-muted) px-3 py-3">Estado</th>
+            <th class="border-b border-(--color-border-muted) px-3 py-3">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of assets; track item.assetId) {
+          <tr class="text-sm">
+            <td class="border-b border-(--color-border-muted) px-3 py-4 align-top">
+              <input 
+                type="checkbox" 
+                [checked]="isAssetSelectedAsGuarantee(item.assetId)"
+                disabled
+                class="h-4 w-4 rounded border-(--color-border-muted)" />
+             </td>
+            <td class="border-b border-(--color-border-muted) px-3 py-4 align-top">
+              {{ getGuaranteeTypeForAsset(item.assetId) || 'No asignado' }}
+             </td>
+            <td class="border-b border-(--color-border-muted) px-3 py-4 align-top">{{ item.item }}</td>
+            <td class="border-b border-(--color-border-muted) px-3 py-4 align-top font-semibold">
+              {{ formatCurrency(item.estimatedValue!) }}
+             </td>
+            <td class="border-b border-(--color-border-muted) px-3 py-4 align-top">
+              <span
+                class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                [class.bg-emerald-100]="item.status"
+                [class.text-emerald-700]="item.status"
+                [class.bg-amber-100]="!item.status"
+                [class.text-amber-700]="!item.status">
+                {{ item.status ? 'Disponible' : 'Prendada' }}
+              </span>
+             </td>
+            <td class="border-b border-(--color-border-muted) px-3 py-4 align-top">
+              <div class="flex items-center gap-2 text-sm">
+                <button
+                  type="button"
+                  [disabled]="isAssetSelectedAsGuarantee(item.assetId)"
+                  class="inline-flex h-7 w-7 items-center justify-center rounded border border-(--color-border-muted) text-lg leading-none transition"
+                  [class.text-slate-600]="!isAssetSelectedAsGuarantee(item.assetId)"
+                  [class.text-slate-300]="isAssetSelectedAsGuarantee(item.assetId)"
+                  [class.cursor-not-allowed]="isAssetSelectedAsGuarantee(item.assetId)"
+                  [class.hover:bg-slate-100]="!isAssetSelectedAsGuarantee(item.assetId)"
+                  aria-label="Agregar"
+                  (click)="openGuaranteeDetailModal(item)">
+                  <img src="/assets/more_Icon.svg" alt="" aria-hidden="true" class="h-4 w-4" />
+                </button>
+              </div>
+             </td>
+           </tr>
+          }
+        </tbody>
+       </table>
+    </div>
+  </section>
+
+  <section class="px-6 py-6 sm:px-8 border-t border-(--color-border-muted) bg-white">
+    <div class="flex items-center justify-between gap-3">
+      <button
+        type="button"
+        class="rounded-2xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+        (click)="goToChargesFromGuarantees()">Regresar</button>
+      <button
+        type="button"
+        class="rounded-2xl bg-(--color-secondary-brand) px-7 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50"
+        (click)="onSubmit()">
+        Finalizar
+      </button>
+    </div>
+  </section>
+</div>
+}
+
+@if (activeGuaranteeDetailItem(); as detailItem) {
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-[2px]"
+  (click)="closeGuaranteeDetailModal()">
+  <div
+    class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl border border-(--color-border-muted) bg-white shadow-2xl overflow-hidden"
+    (click)="$event.stopPropagation()">
+    <div class="flex items-start justify-between gap-4 px-8 pb-5 pt-8">
+      <div>
+        <h3 class="text-[20px] font-semibold text-slate-900">Agregar Garantía</h3>
+        <p class="mt-2 text-sm text-slate-600">
+          Activo: {{ detailItem.description }}
+        </p>
+        <p class="text-sm text-slate-500">
+          Valor estimado: {{ formatCurrency(detailItem.estimatedValue) }}
+        </p>
+      </div>
+      <button
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-full text-2xl leading-none text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+        aria-label="Cerrar"
+        (click)="closeGuaranteeDetailModal()">
+        ×
+      </button>
+    </div>
+
+    <div class="border-y border-(--color-border-muted) flex-1 overflow-y-auto px-8 py-6">
+      <div class="space-y-6">
+        
+        <!-- NUEVO: Tipo de Garantía -->
+        <div>
+          <label class="mb-3 block text-sm font-medium text-slate-700">
+            Tipo de Garantía *
+          </label>
+          <select
+            class="h-12 w-full rounded-2xl border border-(--color-border-muted) bg-white px-5 text-base text-slate-700 outline-none transition focus:border-(--color-brand-default) focus:ring-2 focus:ring-(--color-brand-default)/15"
+            [(ngModel)]="detailItem.type"
+            [ngModelOptions]="{ standalone: true }">
+            <option value="">Seleccione un tipo de garantía</option>
+            @for (option of guaranteeTypeOptions; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Tipo de Detalle -->
+        <div>
+          <label class="mb-3 block text-sm font-medium text-slate-700">
+            Tipo de Documento *
+          </label>
+          <select
+            class="h-12 w-full rounded-2xl border border-(--color-border-muted) bg-white px-5 text-base text-slate-700 outline-none transition focus:border-(--color-brand-default) focus:ring-2 focus:ring-(--color-brand-default)/15"
+            [(ngModel)]="detailItem.detailType"
+            [ngModelOptions]="{ standalone: true }">
+            <option value="">Seleccione un tipo de detalle</option>
+            @for (option of guaranteeDetailTypeOptions; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Descripción -->
+        <div>
+          <label class="mb-3 block text-sm font-medium text-slate-700">
+            Descripción del Documento *
+          </label>
+          <textarea
+            class="min-h-36 w-full rounded-2xl border border-(--color-border-muted) bg-white px-5 py-4 text-base text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-(--color-brand-default) focus:ring-2 focus:ring-(--color-brand-default)/15"
+            [(ngModel)]="detailItem.detailDescription"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Escriba una descripción detallada del documento..."></textarea>
+        </div>
+
+        <!-- Documento PDF -->
+        <div>
+          <label class="mb-3 block text-sm font-medium text-slate-700">
+            Documento de Referencia (PDF) *
+          </label>
+          <label
+            class="flex min-h-34 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-(--color-border-muted) bg-slate-50 px-6 py-6 text-center transition hover:bg-slate-100">
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              class="hidden"
+              (change)="onGuaranteeDetailFileSelected($event)" />
+            <span class="text-3xl leading-none text-slate-400">⇪</span>
+            <span class="mt-4 text-base text-slate-700">
+              {{ detailItem.detailFileName || 'Haga clic para seleccionar un archivo PDF' }}
+            </span>
+            <span class="mt-2 text-sm text-slate-400">Formatos aceptados: PDF</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 px-8 py-6">
+      <button
+        type="button"
+        class="rounded-2xl border border-(--color-border-muted) bg-white px-6 py-3 text-base font-medium text-slate-700 transition hover:bg-slate-50"
+        (click)="closeGuaranteeDetailModal()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="rounded-2xl bg-(--color-secondary-brand) px-6 py-3 text-base font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+        [disabled]="!canSaveGuaranteeDetail(detailItem)"
+        (click)="saveGuaranteeDetail()">
+        Guardar
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+@if (showFeedbackModal()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-300">
+    <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl animate-in zoom-in duration-300">
+      <div class="mb-6 flex flex-col items-center text-center">
+        @if (modalType() === 'success') {
+          <div class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-100 border-4 border-white shadow-sm">
+            <svg class="h-10 w-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-black text-green-700">Éxito</h3>
+        } @else if (modalType() === 'error') {
+          <div class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-red-100 border-4 border-white shadow-sm">
+            <svg class="h-10 w-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-black text-red-700">Error</h3>
+        } @else if (modalType() === 'warning') {
+          <div class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-amber-100 border-4 border-white shadow-sm">
+            <svg class="h-10 w-10 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-black text-amber-700">⚠️ Advertencia</h3>
+        }
+
+        <p class="mt-4 text-sm text-slate-600 whitespace-pre-line text-center">
+          {{ modalMessage() }}
+        </p>
+      </div>
+
+      @if (modalType() === 'warning') {
+        <div class="flex gap-3">
+          <button
+            type="button"
+            class="flex-1 rounded-2xl border border-slate-300 bg-white py-3.5 text-base font-medium text-slate-700 transition hover:bg-slate-50"
+            (click)="closeFeedbackModal(false)">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="flex-1 rounded-2xl bg-amber-600 py-3.5 text-base font-semibold text-white transition hover:bg-amber-700"
+            (click)="closeFeedbackModal(true)">
+            Continuar
+          </button>
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="w-full rounded-2xl bg-(--color-brand-default) py-3.5 text-base font-bold text-(--color-text-nav) shadow-lg transition-all hover:opacity-90 active:scale-95"
+          (click)="closeFeedbackModal(false)">
+          Entendido
+        </button>
+      }
+    </div>
+  </div>
+}

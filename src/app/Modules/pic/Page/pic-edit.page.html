@@ -1,0 +1,31 @@
+<section class="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+	<app-breadcrumbs [items]="[{ label: 'Inicio', href: '/home' }, { label: 'Clientes', href: '/home' }, { label: 'Editar', href: '' }]"></app-breadcrumbs>
+
+	<div class="mt-4 rounded-2xl border border-(--color-border-muted) bg-white p-4 shadow-sm">
+		<div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+			<div>
+				<h2 class="text-lg font-semibold text-(--color-brand-default)">Editar cliente</h2>
+				<p class="text-sm text-(--color-text-secondary)">ID: {{ customerId() ?? '-' }} · Sucursal: {{ branch() ?? 'Sin sucursal' }}</p>
+			</div>
+			<button type="button" class="rounded-lg bg-(--color-bg-section) px-3 py-1.5 text-sm font-medium text-(--color-text-secondary)" (click)="onCancel()">
+				Volver a clientes
+			</button>
+		</div>
+
+
+		@if (customer(); as currentCustomer) {
+		<div class="mt-4">
+			<app-pic-update-customer-form [customer]="currentCustomer" (cancel)="onCancel()" (updated)="onUpdated()"></app-pic-update-customer-form>
+		</div>
+		}
+		@else {
+		<div class="mt-4 rounded-lg border border-(--color-border-muted) bg-(--color-bg-section) p-4 text-sm text-(--color-text-secondary)">
+			<p class="mb-3">No se encontró información del cliente. Intenta regresar al listado e iniciar la edición nuevamente.</p>
+			<button type="button" class="rounded-lg bg-(--color-brand-default) px-3 py-1.5 text-sm font-medium text-white" (click)="onCancel()">
+				Volver al listado
+			</button>
+		</div>
+		}
+
+	</div>
+</section>

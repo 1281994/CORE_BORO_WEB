@@ -1,0 +1,5 @@
+/* Layout local styles - keep minimal, rely on Tailwind */
+:host {
+  display: block;
+}
+

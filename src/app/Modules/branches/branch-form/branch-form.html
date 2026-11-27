@@ -1,0 +1,169 @@
+<section class="mx-auto max-w-full rounded-2xl border border-(--color-border-default) bg-(--bg-form) px-6 py-6 md:mx-20">
+ <app-loader [active]="isSubmitting()"></app-loader>
+  @if (!isCreateMode()) {
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-semibold text-(--color-text-main)">Sucursales registradas</h2>
+        <p class="text-sm text-(--color-text-secondary)">Listado actual de sucursales.</p>
+      </div>
+      <button
+        type="button"
+        class="rounded-lg bg-(--color-brand-default) px-4 py-2 text-sm font-semibold text-(--color-text-nav)"
+        (click)="openCreateForm()"
+      >
+        Agregar sucursal
+      </button>
+    </div>
+
+    @if (branchesLoadError()) {
+      <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p>{{ branchesLoadError() }}</p>
+        <button
+          type="button"
+          class="mt-2 rounded-md bg-(--color-brand-default) px-3 py-1.5 text-xs font-medium text-(--color-text-nav)"
+          (click)="retryLoadBranches()"
+        >
+          Reintentar
+        </button>
+      </div>
+    }
+
+    @if (isLoadingBranches()) {
+      <p class="text-sm text-(--color-text-secondary)">Cargando sucursales...</p>
+    } @else {
+      <div class="overflow-x-auto rounded-lg border border-(--color-border-default)">
+        <table class="min-w-full divide-y divide-(--color-border-default)">
+          <thead class="bg-(--color-bg-app)">
+            <tr>
+              <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-(--color-text-secondary)">Código</th>
+              <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-(--color-text-secondary)">Sucursal</th>
+              <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-(--color-text-secondary)">Área</th>
+              <th class="px-4 py-2 text-left text-xs font-semibold uppercase text-(--color-text-secondary)">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (branch of branches(); track branch.id) {
+              <tr class="border-t border-(--color-border-default)">
+                <td class="px-4 py-2 text-sm text-(--color-text-main)">{{ branch.code }}</td>
+                <td class="px-4 py-2 text-sm text-(--color-text-main)">{{ branch.branchName }}</td>
+                <td class="px-4 py-2 text-sm text-(--color-text-main)">{{ branch.areaName }}</td>
+                <td class="px-4 py-2 text-sm text-(--color-text-main)">{{ branch.status ? 'Activo' : 'Inactivo' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="px-4 py-6 text-center text-sm text-(--color-text-secondary)">No hay sucursales registradas.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else {
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-semibold text-(--color-text-main)">Crear sucursal</h2>
+        <p class="text-sm text-(--color-text-secondary)">Completa los campos para registrar una nueva sucursal.</p>
+      </div>
+      <button
+        type="button"
+        class="rounded-lg border border-(--color-border-default) px-4 py-2 text-sm font-semibold text-(--color-text-main)"
+        (click)="cancelCreateForm()"
+      >
+        Volver al listado
+      </button>
+    </div>
+
+    @if (areasLoadError()) {
+      <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p>{{ areasLoadError() }}</p>
+        <button
+          type="button"
+          class="mt-2 rounded-md bg-(--color-brand-default) px-3 py-1.5 text-xs font-medium text-(--color-text-nav)"
+          (click)="retryLoadAreas()"
+        >
+          Reintentar
+        </button>
+      </div>
+    }
+
+    <form class="flex flex-col gap-4" [formGroup]="branchForm" (ngSubmit)="submit()">
+    <div class="flex flex-col gap-2">
+      <label for="code" class="text-base text-(--color-text-main)">Código</label>
+      <input
+        id="code"
+        formControlName="code"
+        type="text"
+        [readOnly]="true"
+        [placeholder]="'El código se generará automáticamente'"
+        class="h-10 rounded-lg border border-(--color-border-default) bg-white px-3 text-base text-(--color-text-main)"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="branchName" class="text-base text-(--color-text-main)">Nombre sucursal</label>
+      <input
+        id="branchName"
+        formControlName="branchName"
+        type="text"
+        class="h-10 rounded-lg border border-(--color-border-default) bg-white px-3 text-base text-(--color-text-main)"
+      />
+      @if (controlHasError('branchName')) {
+        <p class="text-xs text-red-700">El nombre de sucursal es obligatorio.</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="areaName" class="text-base text-(--color-text-main)">Área</label>
+      <select
+        id="areaName"
+        formControlName="areaName"
+        class="h-10 w-full appearance-auto rounded-lg border border-(--color-border-default) bg-white px-3 text-base text-(--color-text-secondary)"
+      >
+        <option value="">Seleccionar</option>
+        @for (area of areas(); track area.areaId) {
+          <option [value]="area.name">{{ area.name }}</option>
+        }
+      </select>
+      @if (isLoadingAreas()) {
+        <p class="text-xs text-(--color-text-secondary)">Cargando áreas...</p>
+      }
+      @if (controlHasError('areaName')) {
+        <p class="text-xs text-red-700">Debes seleccionar un área.</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="description" class="text-base text-(--color-text-main)">Descripción</label>
+      <textarea
+        id="description"
+        formControlName="description"
+        class="h-24 resize-none rounded-lg border border-(--color-border-default) bg-white px-3 py-2 text-base text-(--color-text-main)"
+      ></textarea>
+      @if (controlHasError('description')) {
+        <p class="text-xs text-red-700">La descripción es obligatoria.</p>
+      }
+    </div>
+
+    @if (submitError()) {
+      <p class="text-sm text-red-700">{{ submitError() }}</p>
+    }
+    @if (submitSuccess()) {
+      <p class="text-sm text-green-700">{{ submitSuccess() }}</p>
+    }
+
+      <div class="pt-2">
+        <button
+          type="submit"
+          [disabled]="isSubmitting()"
+          class="rounded-lg bg-(--color-brand-default) px-5 py-2.5 text-sm font-semibold text-(--color-text-nav) disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          @if (isSubmitting()) {
+            Guardando...
+          } @else {
+            Crear sucursal
+          }
+        </button>
+      </div>
+    </form>
+  }
+</section>

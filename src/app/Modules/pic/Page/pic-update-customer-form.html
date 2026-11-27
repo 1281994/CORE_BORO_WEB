@@ -1,0 +1,157 @@
+<form [formGroup]="form" class="space-y-4" (ngSubmit)="onSubmit()">
+  @if (submitError()) {
+    <div class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ submitError() }}</div>
+  }
+
+  @if (submitSuccess()) {
+    <div class="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{{ submitSuccess() }}</div>
+  }
+
+  <div class="grid gap-3 sm:grid-cols-2">
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Nombre *</span>
+      <input type="text" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="name" [class.input-error]="form.controls.name.invalid && form.controls.name.touched" />
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Apellido *</span>
+      <input type="text" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="surname" [class.input-error]="form.controls.surname.invalid && form.controls.surname.touched" />
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Estado civil *</span>
+      <select
+        class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)"
+        formControlName="maritalStatusId"
+        [class.input-error]="form.controls.maritalStatusId.invalid && form.controls.maritalStatusId.touched"
+      >
+        <option [ngValue]="null">Seleccione estado civil</option>
+        @for (opt of maritalStatusCatalog(); track opt.maritalStatusId) {
+          <option [ngValue]="opt.maritalStatusId">{{ opt.description }}</option>
+        }
+      </select>
+      @if (maritalStatusesLoadError(); as msErr) {
+        @if (msErr) {
+          <p class="text-xs text-amber-800">{{ msErr }}</p>
+        }
+      }
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Profesión</span>
+      <select class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="profession">
+        <option value="">Seleccione profesión</option>
+        @for (option of professionOptions; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Dirección</span>
+      <input type="text" class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="address" />
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Nacionalidad</span>
+      <select class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="nationality">
+        <option value="">Seleccione nacionalidad</option>
+        @for (option of nationalityOptions; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Sucursal</span>
+      <select class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="branchName">
+        <option value="">Seleccione sucursal</option>
+        @for (option of branchOptions(); track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Área</span>
+      <select class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="areaName">
+        <option value="">Seleccione área</option>
+        @for (option of areaOptions(); track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Correo electrónico</span>
+      <input
+        type="email"
+        class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)"
+        formControlName="email"
+        maxlength="128"
+        placeholder="usuario@dominio.com"
+        [class.input-error]="form.controls.email.invalid && form.controls.email.touched"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Tipo de persona *</span>
+      <select class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="personType" [class.input-error]="form.controls.personType.invalid && form.controls.personType.touched">
+        <option value="">Seleccione tipo de persona</option>
+        @for (option of personTypeOptions; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Tipo de documento *</span>
+      <select class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="documentType" [class.input-error]="form.controls.documentType.invalid && form.controls.documentType.touched">
+        <option value="">Seleccione tipo de documento</option>
+        @for (option of documentTypeOptions; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1 text-sm">
+      <span>Estado</span>
+      <select class="h-10 w-full rounded-lg border border-(--color-border-default) bg-white px-2 text-base leading-6 text-(--color-text-main)" formControlName="state">
+        <option value="">Seleccione estado</option>
+        @for (option of stateOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <label class="flex flex-col gap-1 text-sm">
+    <span>Teléfonos (separados por coma o salto de línea) *</span>
+    <textarea rows="3" class="w-full rounded-lg border border-(--color-border-default) bg-white px-2 py-2 text-base leading-6 text-(--color-text-main)" formControlName="phoneNumbersText" [class.input-error]="form.controls.phoneNumbersText.invalid && form.controls.phoneNumbersText.touched"></textarea>
+  </label>
+
+  <div class="flex justify-end gap-2 pt-2">
+    <button type="button" class="min-w-33 rounded-lg px-4 py-2 text-lg font-semibold text-(--color-brand-default) disabled:opacity-60" (click)="onCancel()" [disabled]="isSubmitting()">Cancelar</button>
+    <button type="submit" class="min-w-33 rounded-lg bg-(--color-brand-default) px-4 py-2 text-lg font-semibold text-(--color-text-nav) disabled:opacity-60" [disabled]="!canSubmit">{{ isSubmitting() ? 'Guardando...' : 'Guardar cambios' }}</button>
+  </div>
+
+  <app-loader [active]="isSubmitting()"></app-loader>
+
+  @if (showSuccessDialog()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true" aria-label="Actualizacion exitosa">
+      <div class="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+        <h4 class="text-base font-semibold text-(--color-brand-default)">Actualizacion completada</h4>
+        <p class="mt-2 text-sm text-(--color-text-secondary)">El cliente se actualizo correctamente.</p>
+        <div class="mt-4 flex justify-end">
+          <button
+            type="button"
+            class="rounded-lg bg-(--color-brand-default) px-4 py-2 text-sm font-semibold text-(--color-text-nav)"
+            (click)="confirmSuccess()"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</form>

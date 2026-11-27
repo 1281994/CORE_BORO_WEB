@@ -1,0 +1,58 @@
+<div class="flex min-h-screen w-full flex-col bg-(--color-bg-app)">
+	<div class="relative flex flex-1 overflow-hidden">
+		<main class="flex min-w-0 flex-1 flex-col bg-(--color-bg-app)">
+			<div class="flex flex-1 flex-col">
+				<app-branch-indicator [branch]="selectedBranch()"></app-branch-indicator>
+				<div class="flex flex-1 min-h-0 flex-col gap-4 overflow-y-auto sm:py-4">
+					@if (selectedModule() === 'pic') {
+					<app-pic [branch]="selectedBranch()"></app-pic>
+					} @else if (selectedModule() === 'pending-requests') {
+					<app-pending-requests [branch]="selectedBranch()"></app-pending-requests>
+					} @else if (selectedModule() === 'credit-inbox') {
+					<app-inbox/>
+					} @else if (selectedModule() === 'credit-list') {
+						<app-credit-list></app-credit-list>
+					} @else if (selectedModule() === 'branch-form') {
+					<app-breadcrumbs
+						[items]="[{ label: 'Inicio', href: '/home' }, { label: 'Catálogos', href: '/home' }, { label: 'Sucursales' }]"></app-breadcrumbs>
+					<app-branch-form></app-branch-form>
+					} @else if (selectedModule() === 'area-form') {
+					<app-breadcrumbs
+						[items]="[{ label: 'Inicio', href: '/home' }, { label: 'Catálogos', href: '/home' }, { label: 'Zonas' }]"></app-breadcrumbs>
+					<app-area-form></app-area-form>
+					} @else if (selectedModule() === 'commerce-form') {
+					<app-breadcrumbs
+						[items]="[{ label: 'Inicio', href: '/home' }, { label: 'Catálogos', href: '/home' }, { label: 'Clasificación de Negocio' }]"></app-breadcrumbs>
+					<app-commerce></app-commerce>
+					} @else if (selectedModule() === 'credit-type') {
+						<app-breadcrumbs
+						[items]="[{ label: 'Inicio', href: '/home' }, { label: 'Catálogos', href: '/home' }, { label: 'Líneas de Crédito' }]"></app-breadcrumbs>
+						<app-credit-type-list/>
+					} @else if (selectedPlaceholder()) {
+					<app-placeholder-container [breadcrumbs]="getPlaceholderBreadcrumbs()"
+						[moduleName]="selectedPlaceholder() ?? 'Inicio'"
+						[branchName]="selectedBranch() ?? 'Sin sucursal'"></app-placeholder-container>
+					} @else if (!selectedBranch()) {
+					<app-branch-selection [branches]="branches()" [isLoading]="isLoadingBranches()"
+						(branchSelected)="selectBranch($event)"></app-branch-selection>
+					<!--Si hay errores al cargar las sucursales-->
+					@if (branchesLoadError() && !isLoadingBranches()) {
+					<div
+						class="flex flex-col  w-full items-center gap-4 rounded-lg border border-(--color-border-muted) bg-(--color-bg-section) p-6">
+						<p class="text-center text-sm text-red-700">{{ branchesLoadError() }}</p>
+						<button type="button"
+							class="rounded-lg bg-(--color-brand-default) px-3 py-1.5 text-sm font-medium text-(--color-text-nav)"
+							(click)="retryLoadBranches()">
+							Reintentar cargar sucursales
+						</button>
+					</div>
+					}
+
+					} @else {
+					<app-pic [branch]="selectedBranch()"></app-pic>
+					}
+				</div>
+			</div>
+		</main>
+	</div>
+</div>

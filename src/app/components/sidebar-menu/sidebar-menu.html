@@ -1,0 +1,60 @@
+<div class="sidebar-shell" [class.is-open]="open()">
+  <aside class="sidebar-panel bg-(--color-brand-default) px-1 py-4" aria-label="Menú principal" [attr.aria-hidden]="!open()">
+    <nav class="space-y-2 flex-1 min-h-0 overflow-y-auto">
+      @for (section of sections(); track section.label) {
+        <button
+          type="button"
+          (click)="toggleSection(section.label)"
+          [attr.aria-expanded]="isSectionExpanded(section.label)"
+          [disabled]="disabled()"
+          class="flex h-10 w-full items-center justify-between px-7 text-left text-base leading-normal text-(--color-text-nav)"
+          [class.bg-[var(--color-brand-over)]]="isSectionExpanded(section.label) || isSectionSelected(section.label)"
+          [class.opacity-60]="disabled()"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="h-8 w-1 bg-(--color-secondary-brand)"
+              [class.opacity-0]="!isSectionExpanded(section.label) && !isSectionSelected(section.label)"
+              aria-hidden="true"
+            ></div>
+            <span>{{ section.label }}</span>
+          </div>
+          <img
+            src="/assets/SideBar_Dropdown_Icon.svg"
+            alt=""
+            aria-hidden="true"
+            class="h-6 w-6 transition-transform duration-300"
+            [class.rotate-180]="!isSectionExpanded(section.label)"
+          />
+        </button>
+
+        <div class="submenu-shell" [class.is-open]="isSectionExpanded(section.label)">
+          <div class="submenu-content">
+            <div class="px-8 pb-2">
+              <div class="w-full rounded-lg bg-(--color-bg-section) p-2 sm:w-60">
+                @for (option of section.options; track option.label) {
+                  <button
+                    type="button"
+                    (click)="selectOption(option.label, section.label)"
+                    [disabled]="disabled()"
+                    class="flex h-7.5 w-full items-center gap-2 rounded px-2 text-left text-xs md:text-[16px] leading-normal text-(--color-brand-default) hover:bg-(--color-bg-hover)"
+                    [class.opacity-60]="disabled()"
+                  >
+                    <span class="flex-1">{{ option.label }}</span>
+                    @if (option.badge) {
+                      <span class="text-sm font-semibold text-(--color-text-main)">{{ option.badge }}</span>
+                    }
+                  </button>
+                }
+
+                @if (disabled()) {
+                  <p class="px-2 py-1 text-xs text-(--color-text-main)">Selecciona una sucursal para habilitar el menú.</p>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </nav>
+  </aside>
+</div>

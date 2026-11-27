@@ -1,0 +1,30 @@
+<header class="flex h-14 items-center justify-between bg-(--color-bg-section) px-4 sm:px-8">
+  <div class="flex items-center gap-4 sm:gap-4">
+    <button
+      type="button"
+      (click)="toggleMenu()"
+      aria-label="Mostrar u ocultar menú lateral"
+      class="rounded-md align-top focus:outline-none focus-visible:ring-3 focus-visible:ring-(--color-brand-default)"
+    >
+      <img src="/assets/MenuToggle_icon.svg" alt="" aria-hidden="true" class="h-6 w-6 sm:h-8 sm:w-8" />
+    </button>
+    <img src="/assets/AppLogo_Transparent.png" alt="B'ORO" class="h-10 w-20.5 object-contain sm:h-14 sm:w-28.5" />
+  </div>
+
+  <div class="flex items-center gap-2 text-(--color-text-main) sm:gap-4">
+    <div class="relative hidden items-center sm:flex">
+      <img src="/assets/Notifications_icon.svg" alt="Notificaciones" class="h-8 w-8" />
+      <span class="absolute -right-2 -top-2 text-sm font-semibold leading-[1.4]">4</span>
+    </div>
+
+    <div class="hidden items-center gap-2 sm:flex">
+      <span class="text-sm leading-[1.4]">{{ userName() || 'Usuario' }}</span>
+      <img src="/assets/User_icon.svg" alt="Usuario" class="h-8 w-8" />
+    </div>
+
+    <button (click)="logout()" type="button" class="hidden items-center gap-2 p-2 text-sm leading-[1.4] text-(--color-brand-default) sm:flex">
+      <span>Salir</span>
+      <img src="/assets/Logout_icon.svg" alt="" aria-hidden="true" class="h-8 w-8" />
+    </button>
+  </div>
+</header>

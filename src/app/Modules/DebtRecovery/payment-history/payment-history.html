@@ -1,0 +1,206 @@
+<section class="flex flex-col gap-4 px-4">
+  <div class="flex items-center justify-between gap-3">
+    <app-breadcrumbs [items]="breadcrumbItems()"></app-breadcrumbs>
+    <button
+      type="button"
+      class="rounded-lg border border-(--color-border-muted) bg-white px-3 py-1.5 text-sm text-(--color-text-secondary) hover:bg-(--color-bg-section)"
+      (click)="goBack()">
+      Volver
+    </button>
+  </div>
+
+  <article class="overflow-hidden rounded-2xl border border-(--color-border-muted) bg-white shadow-sm">
+    <div class="flex flex-col md:flex-row">
+      <div class="flex-1 bg-linear-to-r from-(--color-brand-default) to-(--color-text-main) p-5 text-white">
+        <p class="text-sm/5 opacity-90">Saldo de capital actual</p>
+        <h2 class="mt-1 text-3xl font-bold">{{ formatMoney(currentBalance()) }}</h2>
+      </div>
+
+      <div class="grid min-w-56 gap-3 bg-(--color-bg-section) p-4 sm:grid-cols-2 md:grid-cols-1">
+        <div class="rounded-xl border border-(--color-border-muted) bg-white px-3 py-2">
+          <span class="block text-xs text-(--color-text-secondary)">Cuotas pendientes</span>
+          <strong class="text-base text-(--color-text-primary)">{{ pendingQuotaNumbers().length }}</strong>
+        </div>
+        <div class="rounded-xl border border-(--color-border-muted) bg-white px-3 py-2">
+          <span class="block text-xs text-(--color-text-secondary)">Registros</span>
+          <strong class="text-base text-(--color-text-primary)">{{ totalPayments() }}</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <div class="flex items-center justify-between gap-3">
+    <h3 class="text-base font-semibold text-(--color-text-primary)">Historial de pagos</h3>
+    <button
+      type="button"
+      [disabled]="pendingQuotaNumbers().length === 0"
+      class="rounded-lg bg-(--color-brand-default) px-3 py-2 text-sm font-semibold text-white hover:opacity-90"
+      (click)="openNewPaymentModal()">
+      @if (pendingQuotaNumbers().length > 0) {
+        Registrar nuevo pago
+      } @else {
+        No hay cuotas pendientes
+      }
+    </button>
+  </div>
+
+  @if (pendingPaymentMessage()) {
+    <p class="text-sm text-emerald-700">{{ pendingPaymentMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="text-sm text-(--color-text-secondary)">Cargando historial de pagos...</p>
+  } @else if (errorMessage()) {
+    <p class="text-sm text-red-600">{{ errorMessage() }}</p>
+  } @else if (!paymentHistory().length) {
+    <p class="text-sm text-(--color-text-secondary)">No hay pagos para mostrar.</p>
+  } @else {
+    <div class="flex flex-col gap-3">
+      @for (item of paymentHistory(); track item.paymentReceiptHistoryId; let isLast = $last) {
+        <article class="relative flex gap-3 pl-6">
+          <div class="absolute left-0 top-4 h-3 w-3 rounded-full bg-amber-400"></div>
+          @if (!isLast) {
+            <div class="absolute left-1.25 top-7 h-[calc(100%+10px)] w-px bg-(--color-border-muted)"></div>
+          }
+
+          <div class="w-full rounded-2xl border border-(--color-border-muted) bg-white p-4">
+            <header class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span [class]="getStatusClass(item.status)">{{ item.status }}</span>
+                <h4 class="text-xl font-bold text-(--color-text-primary)">{{ formatMoney(item.paidAmount) }}</h4>
+              </div>
+              <button
+                type="button"
+                [disabled]="!canCancelPayment(item) || isCancellingPayment(item)"
+                class="rounded-full border border-amber-300 px-3 py-1 text-xs font-medium text-amber-700 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-60"
+                (click)="onCancelPayment(item)">
+                @if (isCancellingPayment(item)) {
+                  Anulando...
+                } @else {
+                  Anular
+                }
+              </button>
+            </header>
+
+            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-(--color-text-secondary)">
+              <span>Cuota #{{ item.quotaNumber }}</span>
+              <span>{{ formatDate(item.paymentDate) }}</span>
+              <span>{{ getReceptionChannelLabel(item.receptionChannel) }}</span>
+            </div>
+
+            <div class="mt-3 grid gap-3 border-t border-(--color-border-muted) pt-3 text-sm md:grid-cols-3">
+              <div>
+                <small class="block text-xs text-(--color-text-secondary)">Registrado por</small>
+                <p class="font-semibold text-(--color-text-primary)">{{ item.employeeName || '-' }}</p>
+              </div>
+              <div>
+                <small class="block text-xs text-(--color-text-secondary)">Saldo resultante</small>
+                <p class="font-semibold text-(--color-text-primary)">{{ formatMoney(item.resultingCapitalBalance) }}</p>
+              </div>
+              <div>
+                <small class="block text-xs text-(--color-text-secondary)">Creado</small>
+                <p class="font-semibold text-(--color-text-primary)">{{ formatDate(item.createdAt) }}</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (showNewPaymentModal()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-[2px]">
+    <article class="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-xl" role="dialog" aria-modal="true" aria-label="Registrar nuevo pago">
+      <header class="mb-4 flex items-center justify-between gap-3">
+        <h3 class="text-lg font-semibold text-(--color-text-primary)">Nuevo pago</h3>
+        <button
+          type="button"
+          [disabled]="submittingNewPayment()"
+          class="rounded-lg border border-(--color-border-muted) px-3 py-1.5 text-sm text-(--color-text-secondary) hover:bg-(--color-bg-section)"
+          (click)="closeNewPaymentModal()">
+          Cerrar
+        </button>
+      </header>
+
+      <app-new-payment-form
+        [applicationId]="applicationId()"
+        [quotaOptions]="quotaOptions()"
+        [submitting]="submittingNewPayment()"
+        (registerPayment)="onRegisterNewPayment($event)"></app-new-payment-form>
+    </article>
+  </div>
+}
+
+@if (showCancelPaymentModal()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-[2px]">
+    <article class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl" role="dialog" aria-modal="true" aria-label="Confirmar anulación de pago">
+      <header class="mb-4 flex items-center justify-between gap-3">
+        <h3 class="text-lg font-semibold text-(--color-text-primary)">Confirmar anulación</h3>
+        <button
+          type="button"
+          [disabled]="cancellingPaymentReceiptHistoryId() !== null"
+          class="rounded-lg border border-(--color-border-muted) px-3 py-1.5 text-sm text-(--color-text-secondary) hover:bg-(--color-bg-section) disabled:opacity-60"
+          (click)="closeCancelPaymentModal()">
+          Cerrar
+        </button>
+      </header>
+
+      @if (paymentToCancel(); as selectedPayment) {
+        <p class="text-sm text-(--color-text-secondary)">
+          Vas a anular el pago de la cuota <strong>#{{ selectedPayment.quotaNumber }}</strong> por
+          <strong>{{ formatMoney(selectedPayment.paidAmount) }}</strong>.
+        </p>
+      }
+
+      <div class="mt-4 flex flex-col gap-2">
+        <label for="cancelReason" class="text-sm font-medium text-(--color-text-primary)">Motivo de anulación</label>
+        <select
+          id="cancelReason"
+          class="rounded-lg border border-(--color-border-muted) px-3 py-2 text-sm text-(--color-text-primary)"
+          [disabled]="loadingCancellationReasons() || cancellingPaymentReceiptHistoryId() !== null"
+          (change)="onCancellationReasonChange($event)">
+          <option value="">Selecciona un motivo</option>
+          @for (reason of cancellationReasons(); track reason.reasonId) {
+            <option [value]="reason.reasonId">{{ reason.reasonName }}</option>
+          }
+        </select>
+
+        @if (loadingCancellationReasons()) {
+          <p class="text-xs text-(--color-text-secondary)">Cargando motivos...</p>
+        } @else if (!cancellationReasons().length) {
+          <p class="text-xs text-red-600">No hay motivos disponibles.</p>
+        }
+
+        @if (selectedCancellationReasonDescription()) {
+          <p class="text-xs text-(--color-text-secondary)">{{ selectedCancellationReasonDescription() }}</p>
+        }
+      </div>
+
+      @if (cancelPaymentMessage()) {
+        <p class="mt-3 text-sm text-red-600">{{ cancelPaymentMessage() }}</p>
+      }
+
+      <footer class="mt-5 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          [disabled]="cancellingPaymentReceiptHistoryId() !== null"
+          class="rounded-lg border border-(--color-border-muted) px-3 py-2 text-sm text-(--color-text-secondary) hover:bg-(--color-bg-section) disabled:opacity-60"
+          (click)="closeCancelPaymentModal()">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          [disabled]="cancellingPaymentReceiptHistoryId() !== null || loadingCancellationReasons() || !cancellationReasons().length"
+          class="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+          (click)="submitCancelPayment()">
+          @if (cancellingPaymentReceiptHistoryId() !== null) {
+            Anulando...
+          } @else {
+            Confirmar anulación
+          }
+        </button>
+      </footer>
+    </article>
+  </div>
+}

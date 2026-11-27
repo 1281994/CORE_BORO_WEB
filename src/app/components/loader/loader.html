@@ -1,0 +1,31 @@
+@if (active()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-opacity-90 backdrop-blur-sm"
+    role="status"
+    aria-live="polite"
+    aria-label="Cargando"
+  >
+    <div class="flex max-w-md flex-col items-center gap-3 text-center">
+      @if (!animationFailed()) {
+        <dotlottie-player
+          class="h-32 w-32"
+          [attr.src]="animationSrc()"
+          autoplay
+          loop
+          background="transparent"
+          speed="1"
+          (error)="onAnimationError()"
+        ></dotlottie-player>
+      }
+      @else {
+        <div class="relative flex items-center justify-center" aria-hidden="true">
+          <div class="h-14 w-14 animate-spin rounded-full border-4 border-(--color-border-soft) border-t-(--color-brand-default)"></div>
+        </div>
+      }
+      <p class="text-lg font-semibold text-(--color-brand-default)">Cargando...</p>
+      <p class="text-sm leading-snug text-(--color-text-secondary)">
+        Esto puede tardar unos segundos, por favor no cierres esta pagina.
+      </p>
+    </div>
+  </div>
+}

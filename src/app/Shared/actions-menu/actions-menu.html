@@ -1,0 +1,26 @@
+<div class="relative" (click)="$event.stopPropagation()">
+  <button
+    type="button"
+    class="flex items-center gap-2 rounded bg-(--color-bg-section) px-2 py-1 text-sm disabled:pointer-events-none disabled:opacity-50"
+    [disabled]="disabled"
+    (click)="toggleMenu()">
+    Acciones
+    <span class="inline-block h-2.5 w-2.5 rotate-45 border-r-2 border-b-2 border-current"></span>
+  </button>
+  @if (menuOpen()) {
+    <ul class="absolute right-0 z-10 mt-2 min-w-40 rounded-md border border-(--color-border-muted) bg-white shadow-lg">
+      <li>
+        <button class="w-full text-left px-4 py-2 hover:bg-(--color-bg-row-alt)" (click)="onDetail()">Ver detalle</button>
+      </li>
+      <li>
+        <button class="w-full text-left px-4 py-2 hover:bg-(--color-bg-row-alt)" (click)="onEdit()">Editar</button>
+      </li>
+      <li>
+        <button class="w-full text-left px-4 py-2 hover:bg-(--color-bg-row-alt)" (click)="onDownload()">Descargar PIC</button>
+      </li>
+      <li>
+        <button class="w-full text-left px-4 py-2 hover:bg-(--color-bg-row-alt) text-(--color-brand-default) font-semibold" (click)="onCreateCreditRequest()">Completar Solicitud de crédito</button>
+      </li>
+    </ul>
+  }
+</div>

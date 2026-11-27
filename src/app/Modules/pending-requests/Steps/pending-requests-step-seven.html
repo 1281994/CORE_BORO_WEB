@@ -1,0 +1,216 @@
+@if (vm.getSummaryPayload(); as summary) {
+  <div class="overflow-hidden rounded-xl border border-(--color-border-muted) bg-white">
+    <div class="bg-(--color-brand-default) px-4 py-3 text-(--color-text-nav)">
+      <h3 class="text-lg font-semibold">Resumen de información adicional</h3>
+      <p class="text-sm opacity-90">{{ vm.selectedCustomer()?.names }} {{ vm.selectedCustomer()?.surnames }} · {{ vm.selectedCustomer()?.identCardnumber }}</p>
+    </div>
+
+    <div class="grid gap-4 p-4 sm:grid-cols-2">
+      <section class="rounded-lg border border-(--color-border-muted)">
+        <h4 class="bg-(--color-bg-section) px-3 py-2 text-sm font-semibold text-(--color-brand-default)">Información del cliente</h4>
+        <div class="space-y-2 px-3 py-3 text-sm text-(--color-text-secondary)">
+          <p><span class="font-semibold">Zona:</span> {{ summary.ZoneMunicipality || summary.ZoneDepartment || '-' }}</p>
+          <p><span class="font-semibold">Sucursal:</span> {{ summary.AreaName || '-' }}</p>
+          <p><span class="font-semibold">Identidad:</span> {{ summary.IdentityCard }}</p>
+          <div>
+            <p><span class="font-semibold">Imagen de cédula:</span></p>
+            <img
+              [src]="summary.UrlIdentityCardNumber || '/assets/IdentityCard.png'"
+              alt="Imagen frontal de cédula"
+              class="mt-2 h-48 w-full rounded-lg border border-(--color-border-muted) object-cover"
+            />
+          </div>
+          <p><span class="font-semibold">Nombre:</span> {{ summary.Name }} {{ summary.Surname }}</p>
+          <p><span class="font-semibold">Estado civil:</span> {{ summary.MaritalStatus }}</p>
+          <p><span class="font-semibold">Profesión:</span> {{ summary.Profession }}</p>
+          <p><span class="font-semibold">Nacionalidad:</span> {{ summary.Nationality }}</p>
+          <p><span class="font-semibold">Dirección:</span> {{ summary.Address }}</p>
+          <p><span class="font-semibold">Teléfonos:</span> {{ summary.PhoneNumbers.join(', ') }}</p>
+          <p><span class="font-semibold">Correo electrónico:</span> {{ summary.Email || '-' }}</p>
+        </div>
+      </section>
+
+      <section class="rounded-lg border border-(--color-border-muted)">
+        <h4 class="bg-(--color-bg-section) px-3 py-2 text-sm font-semibold text-(--color-brand-default)">Comercio</h4>
+        <div class="space-y-2 px-3 py-3 text-sm text-(--color-text-secondary)">
+          <p><span class="font-semibold">Categoría:</span> {{ summary.CommerceType }}</p>
+          <p><span class="font-semibold">Nombre del negocio:</span> {{ summary.CommerceName || '-' }}</p>
+          <p><span class="font-semibold">Formal / Informal:</span> {{ summary.CommerceBusinessType }}</p>
+          <p><span class="font-semibold">Dirección:</span> {{ summary.CommerceAddress }}</p>
+          <p><span class="font-semibold">Nota:</span> {{ summary.CommerceNote }}</p>
+          <p>
+            <span class="font-semibold">Punto del mapa (coordenadas):</span>
+            {{ vm.customerForm.controls.businessLatitude.value || '-' }}, {{ vm.customerForm.controls.businessLongitude.value || '-' }}
+          </p>
+
+          @if (vm.isMapReady() && vm.selectedMapPoint(); as selectedPoint) {
+            <div class="mt-2 h-48 w-full overflow-hidden rounded-lg border border-(--color-border-default)">
+              <google-map
+                width="100%"
+                height="100%"
+                [center]="selectedPoint"
+                [zoom]="vm.mapZoom()"
+                [options]="vm.mapOptions()"
+              >
+                <map-marker [position]="selectedPoint"></map-marker>
+              </google-map>
+            </div>
+          } @else {
+            <p class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              No hay un punto del mapa disponible para mostrar en el resumen.
+            </p>
+          }
+        </div>
+      </section>
+
+      <section class="rounded-lg border border-(--color-border-muted)">
+        <h4 class="bg-(--color-bg-section) px-3 py-2 text-sm font-semibold text-(--color-brand-default)">Evaluación patrimonial</h4>
+        <div class="space-y-2 px-3 py-3 text-sm text-(--color-text-secondary)">
+          <p><span class="font-semibold">Número de evaluación:</span> {{ vm.customerForm.controls.evaluationNumber.value || '-' }}</p>
+          <p><span class="font-semibold">Fecha:</span> {{ vm.customerForm.controls.evaluationDate.value || '-' }}</p>
+          <p><span class="font-semibold">Valor activos:</span> C$ {{ vm.customerForm.controls.totalAssetValue.value || '0' }}</p>
+          <p><span class="font-semibold">Valor pasivos:</span> C$ {{ vm.customerForm.controls.totalLiabilityValue.value || '0' }}</p>
+          <p><span class="font-semibold">Observación:</span> {{ vm.customerForm.controls.patrimonyObservation.value || '-' }}</p>
+        </div>
+      </section>
+
+      <section class="rounded-lg border border-(--color-border-muted)">
+        <h4 class="bg-(--color-bg-section) px-3 py-2 text-sm font-semibold text-(--color-brand-default)">Evaluación crediticia</h4>
+        <div class="space-y-2 px-3 py-3 text-sm text-(--color-text-secondary)">
+          <p><span class="font-semibold">Tipo de evaluación:</span> {{ vm.customerForm.controls.creditEvaluationType.value || '-' }}</p>
+          <p><span class="font-semibold">Fecha de evaluación:</span> {{ vm.customerForm.controls.creditEvaluationDate.value || '-' }}</p>
+          <p><span class="font-semibold">Peso total (%):</span> {{ vm.customerForm.controls.creditTotalWeight.value || '-' }}</p>
+          <p><span class="font-semibold">Evaluación cualitativa:</span> {{ vm.customerForm.controls.creditQualitativeResult.value || '-' }}</p>
+          <p><span class="font-semibold">Total ingresos (cuantitativa):</span> {{ vm.formatCurrency(vm.creditQuantitativeIncomeTotal()) }}</p>
+          <p><span class="font-semibold">Total egresos (cuantitativa):</span> {{ vm.formatCurrency(vm.creditQuantitativeEgressTotal()) }}</p>
+          <p><span class="font-semibold">Flujo neto (cuantitativa):</span> {{ vm.formatCurrency(vm.creditQuantitativeNetTotal()) }}</p>
+          <p><span class="font-semibold">Capacidad de pago (60% flujo neto):</span> {{ vm.formatCurrency(vm.creditPaymentCapacity()) }}</p>
+          <p><span class="font-semibold">Apreciación cualitativa:</span> {{ vm.customerForm.controls.creditQualitativeObservation.value || '-' }}</p>
+          <p><span class="font-semibold">Apreciación cuantitativa:</span> {{ vm.customerForm.controls.creditQuantitativeObservation.value || '-' }}</p>
+          <p>
+            <span class="font-semibold">Tipo de cuestionario cualitativo:</span>
+            @if (vm.qualitativeQuestionnaireSelectorForm.controls.questionnaireId.value) {
+              ID {{ vm.qualitativeQuestionnaireSelectorForm.controls.questionnaireId.value }}
+            } @else {
+              <span class="text-red-700">No seleccionado (paso 5)</span>
+            }
+          </p>
+
+          <div class="rounded-md border border-(--color-border-muted) p-2 space-y-3">
+            <p class="font-semibold text-(--color-text-main)">Detalle cualitativo (por fuente)</p>
+
+            @for (qBlock of vm.qualitativeEvaluationSources; track qBlock.key) {
+              <div class="rounded border border-(--color-border-muted) bg-(--color-bg-section)/30 p-2">
+                <p class="font-semibold text-(--color-brand-default)">{{ qBlock.label }}</p>
+                @if (vm.getQualitativeCriteriaForSource(qBlock.key).length === 0) {
+                  <p class="mt-2 text-sm">Sin criterios registrados.</p>
+                } @else {
+                  <div class="mt-2 space-y-2">
+                    @for (criterion of vm.getQualitativeCriteriaForSource(qBlock.key); track $index) {
+                      <div class="rounded border border-(--color-border-muted) p-2 text-sm">
+                        <p><span class="font-semibold">Variable:</span> {{ criterion.variable || '-' }}</p>
+                        <p><span class="font-semibold">Peso:</span> {{ vm.getQualitativeCriterionWeightDisplay(criterion) }}</p>
+                        <p><span class="font-semibold">Calificación:</span> {{ criterion.rating || '-' }}</p>
+                        <p><span class="font-semibold">Valoración:</span> {{ criterion.valuation || '-' }}</p>
+                        <p>
+                          <span class="font-semibold">Cuestionario:</span>
+                          @if (vm.hasSavedQualitativeQuestionnaire(qBlock.key, $index)) {
+                            <span class="text-emerald-700">Completado (respuestas guardadas)</span>
+                          } @else {
+                            <span class="text-red-700">Pendiente — abra la variable en el paso 5 y guarde</span>
+                          }
+                        </p>
+                      </div>
+                    }
+                  </div>
+                }
+                <p class="mt-2 text-sm text-(--color-text-secondary)">
+                  Peso total obtenido (%): {{ vm.getQualitativeWeightPercentForSource(qBlock.key) }}
+                  · Valoración: {{ vm.getQualitativeTotalForSource(qBlock.key).toFixed(2) }}
+                </p>
+              </div>
+            }
+          </div>
+
+          <div class="rounded-md border border-(--color-border-muted) p-2">
+            <p class="font-semibold text-(--color-text-main)">Detalle cuantitativo</p>
+            @if (vm.creditQuantitativeCriteria().length === 0) {
+              <p class="mt-2">Sin criterios cuantitativos registrados.</p>
+            } @else {
+              <div class="mt-2 space-y-2">
+                @for (criterion of vm.creditQuantitativeCriteria(); track criterion.variable) {
+                  <div class="rounded border border-(--color-border-muted) p-2">
+                    <p><span class="font-semibold">Variable:</span> {{ criterion.variable || '-' }}</p>
+                    <p><span class="font-semibold">Operación:</span> {{ vm.getQuantitativeFlowOperationLabel(criterion.flowType) }}</p>
+                    <p><span class="font-semibold">Valor:</span> {{ vm.formatCurrency(criterion.valuation) }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-lg border border-(--color-border-muted)">
+        <h4 class="bg-(--color-bg-section) px-3 py-2 text-sm font-semibold text-(--color-brand-default)">Referencias personales</h4>
+        <div class="space-y-3 px-3 py-3 text-sm text-(--color-text-secondary)">
+          @if (summary.PersonalReferences.length === 0) {
+            <p>No se han agregado referencias personales.</p>
+          } @else {
+            @for (reference of summary.PersonalReferences; track $index) {
+              <div class="rounded-md border border-(--color-border-muted) p-2">
+                <p><span class="font-semibold">Cédula:</span> {{ reference.IdentityCard || '-' }}</p>
+                <p><span class="font-semibold">Nombre:</span> {{ reference.FullName || '-' }}</p>
+                <p><span class="font-semibold">Teléfono:</span> {{ reference.Phone.join(', ') || '-' }}</p>
+                <p><span class="font-semibold">Parentesco:</span> {{ reference.Relationship || '-' }}</p>
+                <p><span class="font-semibold">Tiempo de conocerse:</span> {{ reference.TimeFriendship || '-' }}</p>
+                <p><span class="font-semibold">Dirección:</span> {{ reference.Address || '-' }}</p>
+              </div>
+            }
+          }
+        </div>
+      </section>
+
+      <section class="rounded-lg border border-(--color-border-muted) sm:col-span-2">
+        <h4 class="bg-(--color-bg-section) px-3 py-2 text-sm font-semibold text-(--color-brand-default)">Activos</h4>
+        <div class="space-y-3 px-3 py-3 text-sm text-(--color-text-secondary)">
+          @if (summary.Assets.length === 0) {
+            <p>No se han agregado bienes.</p>
+          } @else {
+            @for (asset of summary.Assets; track $index) {
+              <div class="rounded-md border border-(--color-border-muted) p-2">
+                <p><span class="font-semibold">Item:</span> {{ asset.Item }}</p>
+                <p><span class="font-semibold">Marca / Modelo:</span> {{ asset.Brand }} / {{ asset.Model }}</p>
+                <p><span class="font-semibold">Serie:</span> {{ asset.SerialNumber }}</p>
+                <p><span class="font-semibold">Color:</span> {{ asset.Color }}</p>
+                <p><span class="font-semibold">Condición:</span> {{ asset.ItemConditions }}</p>
+                <p><span class="font-semibold">Disposición:</span> {{ asset.Disposition }}</p>
+                <p><span class="font-semibold">Valor estimado:</span> {{ vm.formatCurrency(asset.EstimatedValue) }}</p>
+                <p><span class="font-semibold">Observación:</span> {{ asset.Observation }}</p>
+                @if (asset.ItemEvidencePdf) {
+                  <p><span class="font-semibold">Soporte:</span> {{ asset.ItemEvidencePdf }}</p>
+                }
+              </div>
+            }
+          }
+        </div>
+      </section>
+    </div>
+
+    @if (vm.picFormValidationIssues().length > 0) {
+      <div class="mx-4 mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-3 text-sm text-red-900">
+        <p class="font-semibold">No se puede registrar el PIC hasta corregir lo siguiente</p>
+        <ul class="mt-2 list-disc space-y-1.5 pl-5">
+          @for (issue of vm.picFormValidationIssues(); track $index) {
+            <li>{{ issue }}</li>
+          }
+        </ul>
+        <p class="mt-3 text-xs text-red-800/90">
+          En la consola del navegador (F12 → Consola) busca el prefijo <span class="font-mono">[PIC / solicitud pendiente]</span> para el mismo detalle agrupado y datos de contexto.
+        </p>
+      </div>
+    } @else if (vm.formSubmitted() && !vm.customerForm.valid) {
+      <p class="px-4 pb-4 text-sm text-red-700">Hay campos pendientes o inválidos. Revisa los pasos anteriores.</p>
+    }
+  </div>
+}
